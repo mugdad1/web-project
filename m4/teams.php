@@ -12,6 +12,7 @@ require __DIR__ . '/layout.php';
 $user = require_login();
 $conn = db();
 $teams = user_teams($conn, (int) $user['id']);
+$isGlobalAdmin = ($user['role'] ?? '') === 'admin';
 
 page_header('My teams', $user);
 ?>
@@ -55,6 +56,24 @@ page_header('My teams', $user);
                     <a class="btn btn-small" href="crud.php?team=<?= (int) $team['id'] ?>">Tasks</a>
                     <a class="btn btn-small btn-secondary" href="chat.php?team=<?= (int) $team['id'] ?>">Chat</a>
                     <a class="btn btn-small btn-secondary" href="team.php?id=<?= (int) $team['id'] ?>">Manage</a>
+
+                    <?php if ($isGlobalAdmin || $team['role'] === 'admin'): ?>
+                        <form class="inline-form" method="post"
+                              action="team.php?id=<?= (int) $team['id'] ?>"
+                              onsubmit="return confirm('Delete <?= e($team['name']) ?> for everyone? This cannot be undone.');">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="delete">
+                            <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                        </form>
+                    <?php else: ?>
+                        <form class="inline-form" method="post"
+                              action="team.php?id=<?= (int) $team['id'] ?>"
+                              onsubmit="return confirm('Leave <?= e($team['name']) ?>? The team admin will be emailed.');">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="leave">
+                            <button class="btn btn-small btn-secondary" type="submit">Leave</button>
+                        </form>
+                    <?php endif; ?>
                 </div>
             </li>
         <?php endforeach; ?>

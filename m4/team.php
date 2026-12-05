@@ -245,20 +245,32 @@ $stmt = $conn->prepare(
             COALESCE(SUM(status = "done"), 0) AS done,
             COALESCE(SUM(status = "progress"), 0) AS progress,
             COALESCE(SUM(status = "todo"), 0) AS todo
-     FROM items WHERE team_id = ?'
+     FROM items WHERE team_id = ?' . ($canManage ? '' : ' AND assignee_id = ?')
 );
-$stmt->bind_param('i', $teamId);
+
+if ($canManage) {
+    $stmt->bind_param('i', $teamId);
+} else {
+    $stmt->bind_param('ii', $teamId, $userId);
+}
+
 $stmt->execute();
 $counts = $stmt->get_result()->fetch_assoc();
 
 $stmt = $conn->prepare(
     'SELECT id, name, status, priority, assignee, due_date
      FROM items
-     WHERE team_id = ?
+     WHERE team_id = ?' . ($canManage ? '' : ' AND assignee_id = ?') . '
      ORDER BY FIELD(status, "progress", "todo", "done"), due_date IS NULL, due_date, id DESC
      LIMIT 8'
 );
-$stmt->bind_param('i', $teamId);
+
+if ($canManage) {
+    $stmt->bind_param('i', $teamId);
+} else {
+    $stmt->bind_param('ii', $teamId, $userId);
+}
+
 $stmt->execute();
 $recentTasks = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
@@ -280,7 +292,7 @@ page_header('Team · ' . $team['name'], $user);
         </div>
     </div>
     <div class="row">
-        <a class="btn" href="crud.php?team=<?= $teamId ?>">Team tasks</a>
+        <a class="btn" href="crud.php?team=<?= $teamId ?>"><?= $canManage ? 'Team tasks' : 'My tasks' ?></a>
         <a class="btn btn-secondary" href="chat.php?team=<?= $teamId ?>">Team chat</a>
     </div>
 </section>
@@ -406,13 +418,13 @@ page_header('Team · ' . $team['name'], $user);
 
 <section aria-labelledby="recent-tasks-heading">
     <div class="card-head">
-        <h3 id="recent-tasks-heading">Team tasks</h3>
+        <h3 id="recent-tasks-heading"><?= $canManage ? 'Team tasks' : 'My tasks in this team' ?></h3>
         <a href="crud.php?team=<?= $teamId ?>">Open task board &rarr;</a>
     </div>
 
     <?php if ($recentTasks === []): ?>
         <p class="empty">
-            No tasks in this team yet.
+            <?= $canManage ? 'No tasks in this team yet.' : 'Nothing is assigned to you in this team yet.' ?>
             <?php if ($canManage): ?>
                 <a href="crud.php?team=<?= $teamId ?>#add">Add the first task</a>.
             <?php endif; ?>

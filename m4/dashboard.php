@@ -17,23 +17,206 @@ $teams = user_teams($conn, $userId);
 
 $teamId = (int) ($_GET['team'] ?? 0);
 
-if ($teamId === 0 && $teams !== []) {
-    $teamId = (int) $teams[0]['id'];
-}
+/*
+ * No team selected: show my dashboard across every team I belong to. This is
+ * what a member lands on, so their teams and their tasks are always visible.
+ */
+if ($teamId === 0) {
+    $teamIds = array_map(static fn (array $t): int => (int) $t['id'], $teams);
+    $myTasks = [];
 
-$access = $teamId > 0 ? team_access($conn, $teamId, $user) : null;
+    if ($teamIds !== []) {
+        $placeholders = implode(',', array_fill(0, count($teamIds), '?'));
+        $types = 'i' . str_repeat('i', count($teamIds));
+        $params = array_merge([$userId], $teamIds);
 
-if ($access === null) {
-    page_header('Dashboard', $user);
+        $stmt = $conn->prepare(
+            'SELECT i.id, i.team_id, i.name, i.due_date, i.status, i.priority,
+                    i.progress, t.name AS team_name
+             FROM items i
+             JOIN teams t ON t.id = i.team_id
+             WHERE i.assignee_id = ? AND i.team_id IN (' . $placeholders . ')
+             ORDER BY FIELD(i.status, "progress", "todo", "done"),
+                      i.due_date IS NULL, i.due_date, i.id DESC'
+        );
+        $stmt->bind_param($types, ...$params);
+        $stmt->execute();
+        $myTasks = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+    $counts = ['todo' => 0, 'progress' => 0, 'done' => 0];
+    $overdue = 0;
+    $progressSum = 0;
+
+    foreach ($myTasks as $task) {
+        $status = (string) ($task['status'] ?? 'todo');
+        $counts[$status] = ($counts[$status] ?? 0) + 1;
+        $progressSum += task_progress($task);
+
+        if ($status !== 'done' && !empty($task['due_date'])) {
+            $days = (int) (new DateTimeImmutable('today'))
+                ->diff(new DateTimeImmutable($task['due_date']))
+                ->format('%r%a');
+
+            if ($days < 0) {
+                $overdue++;
+            }
+        }
+    }
+
+    $total = count($myTasks);
+    $overall = $total > 0 ? (int) round($progressSum / $total) : 0;
+    $doneDeg = $total > 0 ? (int) round($counts['done'] / $total * 360) : 0;
+    $progressDeg = $total > 0 ? (int) round($counts['progress'] / $total * 360) : 0;
+    $pie = $total > 0
+        ? 'conic-gradient(var(--ok) 0deg ' . $doneDeg . 'deg, '
+            . 'var(--warn) ' . $doneDeg . 'deg ' . ($doneDeg + $progressDeg) . 'deg, '
+            . 'var(--border) ' . ($doneDeg + $progressDeg) . 'deg 360deg)'
+        : 'conic-gradient(var(--border) 0deg 360deg)';
+
+    page_header('My dashboard', $user);
     ?>
+
     <section class="hero">
         <p class="eyebrow"><span class="date-chip"><?= e(date('D, j F Y')) ?></span></p>
-        <h2>Dashboard</h2>
-        <p>Create a team to see its dashboard.</p>
+        <h2>My dashboard</h2>
+        <p>Your tasks and teams, all in one place.</p>
     </section>
-    <p class="empty">
-        You are not in a team yet. <a href="new_team.php">Create your first team</a>.
-    </p>
+
+    <ul class="stats">
+        <li>Assigned to me <strong><?= $total ?></strong></li>
+        <li>In progress <strong><?= $counts['progress'] ?></strong></li>
+        <li>Complete <strong><?= $counts['done'] ?></strong></li>
+        <li>Overdue <strong><?= $overdue ?></strong></li>
+    </ul>
+
+    <?php if ($teams === []): ?>
+        <p class="empty">
+            You are not in a team yet.
+            <a href="new_team.php">Create your first team</a> or ask a team admin to add you.
+        </p>
+    <?php else: ?>
+        <div class="home-grid">
+            <div class="home-col">
+                <section class="card" aria-labelledby="my-tasks-heading">
+                    <div class="card-head">
+                        <h3 id="my-tasks-heading">My tasks across teams (<?= $total ?>)</h3>
+                        <a href="crud.php">Open all &rarr;</a>
+                    </div>
+
+                    <?php if ($myTasks === []): ?>
+                        <p class="empty">Nothing is assigned to you yet. Your team admin adds the tasks.</p>
+                    <?php else: ?>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Task</th>
+                                        <th>Team</th>
+                                        <th>Status</th>
+                                        <th>Due</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($myTasks as $task): ?>
+                                        <?php
+                                        $status = (string) ($task['status'] ?? 'todo');
+                                        [$dueClass, $dueLabel] = task_due_pill($task['due_date'] ?? null);
+                                        ?>
+                                        <tr>
+                                            <td><a href="task.php?id=<?= (int) $task['id'] ?>"><?= e($task['name']) ?></a></td>
+                                            <td>
+                                                <a href="dashboard.php?team=<?= (int) $task['team_id'] ?>">
+                                                    <?= e($task['team_name']) ?>
+                                                </a>
+                                            </td>
+                                            <td><span class="status <?= e(task_status_class($status)) ?>"><?= e(task_status_label($status)) ?></span></td>
+                                            <td><span class="pill <?= e($dueClass) ?>"><?= e($dueLabel) ?></span></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+                </section>
+
+                <section aria-labelledby="dash-teams-heading">
+                    <div class="card-head">
+                        <h3 id="dash-teams-heading">My teams (<?= count($teams) ?>)</h3>
+                        <a href="teams.php">All my teams &rarr;</a>
+                    </div>
+
+                    <ul class="team-grid">
+                        <?php foreach ($teams as $t): ?>
+                            <li class="team-card">
+                                <div class="team-card-head">
+                                    <span class="team-mark" aria-hidden="true"><?= e(strtoupper(substr((string) $t['name'], 0, 1))) ?></span>
+                                    <div>
+                                        <strong><a href="dashboard.php?team=<?= (int) $t['id'] ?>"><?= e($t['name']) ?></a></strong>
+                                        <small><?= e($t['role']) ?> &middot; <?= (int) $t['members'] ?> members</small>
+                                    </div>
+                                </div>
+                                <p class="team-counts">
+                                    <span><strong><?= (int) $t['tasks'] ?></strong> tasks</span>
+                                    <span><strong><?= (int) $t['my_tasks'] ?></strong> mine</span>
+                                </p>
+                                <div class="row">
+                                    <a class="btn btn-small" href="dashboard.php?team=<?= (int) $t['id'] ?>">Dashboard</a>
+                                    <a class="btn btn-small btn-secondary" href="crud.php?team=<?= (int) $t['id'] ?>">Tasks</a>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </section>
+            </div>
+
+            <div class="home-col">
+                <section class="chart-card" aria-labelledby="my-completion-heading">
+                    <div class="card-head">
+                        <h3 id="my-completion-heading">My completion</h3>
+                    </div>
+                    <div class="pie-wrap">
+                        <div class="pie" role="img"
+                             aria-label="My completion: <?= $overall ?> percent"
+                             style="background: <?= e($pie) ?>">
+                            <span class="pie-center"><strong><?= $overall ?>%</strong><small>complete</small></span>
+                        </div>
+                        <ul class="pie-legend">
+                            <li><span class="legend-dot done"></span>Complete <strong><?= $counts['done'] ?></strong></li>
+                            <li><span class="legend-dot progress"></span>In progress <strong><?= $counts['progress'] ?></strong></li>
+                            <li><span class="legend-dot todo"></span>To do <strong><?= $counts['todo'] ?></strong></li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="card" aria-labelledby="dash-quick-heading">
+                    <h3 id="dash-quick-heading">Quick actions</h3>
+                    <ul class="quick-actions">
+                        <li><span>My tasks</span><a class="btn btn-small btn-secondary" href="crud.php">Open</a></li>
+                        <li><span>Team chat</span><a class="btn btn-small btn-secondary" href="chat.php">Open</a></li>
+                        <li><span>Create a team</span><a class="btn btn-small btn-secondary" href="new_team.php">New</a></li>
+                        <li><span>My teams</span><a class="btn btn-small btn-secondary" href="teams.php">View</a></li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php
+    page_footer();
+    exit;
+}
+
+$access = team_access($conn, $teamId, $user);
+
+if ($access === null) {
+    http_response_code(404);
+    page_header('Team not found', $user);
+    ?>
+    <div class="card">
+        <p class="flash error">That team does not exist, or you are not a member of it.</p>
+        <p><a href="dashboard.php">Back to my dashboard</a></p>
+    </div>
     <?php
     page_footer();
     exit;
@@ -94,10 +277,10 @@ page_header('Dashboard · ' . $team['name'], $user);
     </p>
 </section>
 
-<?php if (count($teams) > 1): ?>
+<?php if ($teams !== []): ?>
     <div class="card-head">
         <h3>Switch team</h3>
-        <a href="teams.php">All my teams &rarr;</a>
+        <a href="dashboard.php">My dashboard &rarr;</a>
     </div>
     <ul class="channel-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
         <?php foreach ($teams as $t): ?>
