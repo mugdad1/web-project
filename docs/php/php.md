@@ -256,8 +256,8 @@ php php/install.php
 It creates the tables, runs migrations, and seeds an admin account. Set the
 database with `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`.
 
-On the server the document root is `/srv/web-project/php`; the old
-`/srv/web-project/m4` is a symlink to it so the Apache config keeps working.
+On the server the document root is `/srv/web-project/php`. The folder was
+renamed from `m4` and the Apache virtual host was updated to match.
 
 ---
 
