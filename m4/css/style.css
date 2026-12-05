@@ -1375,7 +1375,7 @@ body[data-theme="dark"] .search-result:focus-visible {
 
 .avatar:hover,
 .avatar:focus-visible {
-    background: linear-gradient(135deg, #9b6dff, #f062a8);
+    background: linear-gradient(135deg, #8fd47a, #4f8f3f);
 }
 
 .avatar-dropdown {
