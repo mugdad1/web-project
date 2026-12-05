@@ -1058,15 +1058,24 @@ body[data-theme="dark"] {
     --text: #e6edf7;
     --muted: #9aa8bd;
     --border: #27334a;
-    --accent: #6eb75a;
-    --accent-dark: #8fd47a;
-    --accent-soft: #1c3320;
+    --accent: #092091;
+    --accent-dark: #110891;
+    --accent-soft: #2a2150;
     --ok: #4ade80;
     --ok-soft: #14301f;
     --warn: #fbbf24;
     --warn-soft: #35280d;
     --danger: #f87171;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .18);
+}
+
+/* The dark accents are deep blue, so their labels must be white. */
+body[data-theme="dark"] input[type="submit"],
+body[data-theme="dark"] button,
+body[data-theme="dark"] .btn,
+body[data-theme="dark"] nav a[aria-current="page"],
+body[data-theme="dark"] .side-nav a[aria-current="page"] {
+    color: #fff;
 }
 
 body[data-theme="dark"] input[type="text"],
