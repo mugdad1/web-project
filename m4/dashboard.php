@@ -14,6 +14,7 @@ $user = require_login();
 $conn = db();
 $userId = (int) $user['id'];
 $teams = user_teams($conn, $userId);
+$isGlobalAdmin = ($user['role'] ?? '') === 'admin';
 
 $teamId = (int) ($_GET['team'] ?? 0);
 
@@ -157,8 +158,12 @@ if ($teamId === 0) {
                                     </div>
                                 </div>
                                 <p class="team-counts">
-                                    <span><strong><?= (int) $t['tasks'] ?></strong> tasks</span>
-                                    <span><strong><?= (int) $t['my_tasks'] ?></strong> mine</span>
+                                    <?php if ($isGlobalAdmin || $t['role'] === 'admin'): ?>
+                                        <span><strong><?= (int) $t['tasks'] ?></strong> tasks</span>
+                                        <span><strong><?= (int) $t['my_tasks'] ?></strong> mine</span>
+                                    <?php else: ?>
+                                        <span><strong><?= (int) $t['my_tasks'] ?></strong> tasks</span>
+                                    <?php endif; ?>
                                 </p>
                                 <div class="row">
                                     <a class="btn btn-small" href="dashboard.php?team=<?= (int) $t['id'] ?>">Dashboard</a>

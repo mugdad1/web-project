@@ -48,8 +48,12 @@ page_header('My teams', $user);
                 </div>
 
                 <p class="team-counts">
-                    <span><strong><?= (int) $team['tasks'] ?></strong> tasks</span>
-                    <span><strong><?= (int) $team['my_tasks'] ?></strong> mine</span>
+                    <?php if ($isGlobalAdmin || $team['role'] === 'admin'): ?>
+                        <span><strong><?= (int) $team['tasks'] ?></strong> tasks</span>
+                        <span><strong><?= (int) $team['my_tasks'] ?></strong> mine</span>
+                    <?php else: ?>
+                        <span><strong><?= (int) $team['my_tasks'] ?></strong> tasks</span>
+                    <?php endif; ?>
                 </p>
 
                 <div class="row">

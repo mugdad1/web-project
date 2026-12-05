@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             flash('Status updated.');
         }
-    } elseif ($action === 'priority' && $canWork) {
+    } elseif ($action === 'priority' && $canManage) {
         $priority = post('priority');
 
         if (in_array($priority, ['low', 'medium', 'high'], true)) {
@@ -255,21 +255,23 @@ page_header('Task details', $user);
                 </div>
             </form>
 
-            <form class="task-editor" method="post" action="task.php?id=<?= $id ?>">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="priority">
-                <label for="task-priority">Change priority</label>
-                <select id="task-priority" name="priority">
-                    <?php foreach (['low', 'medium', 'high'] as $option): ?>
-                        <option value="<?= $option ?>" <?= $priority === $option ? 'selected' : '' ?>>
-                            <?= e(ucfirst($option)) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <div class="form-actions">
-                    <button class="btn btn-small" type="submit">Save priority</button>
-                </div>
-            </form>
+            <?php if ($canManage): ?>
+                <form class="task-editor" method="post" action="task.php?id=<?= $id ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="priority">
+                    <label for="task-priority">Change priority</label>
+                    <select id="task-priority" name="priority">
+                        <?php foreach (['low', 'medium', 'high'] as $option): ?>
+                            <option value="<?= $option ?>" <?= $priority === $option ? 'selected' : '' ?>>
+                                <?= e(ucfirst($option)) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-actions">
+                        <button class="btn btn-small" type="submit">Save priority</button>
+                    </div>
+                </form>
+            <?php endif; ?>
 
             <form class="task-editor" method="post" action="task.php?id=<?= $id ?>">
                 <?= csrf_field() ?>
