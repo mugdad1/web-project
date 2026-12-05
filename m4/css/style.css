@@ -7,9 +7,9 @@
     --text: #1f2933;
     --muted: #667085;
     --border: #e3e8ef;
-    --accent: #93fd75;
-    --accent-dark: #35bb29;
-    --accent-soft: #f0ebff;
+    --accent: #6eb75a;
+    --accent-dark: #4f8f3f;
+    --accent-soft: #eaf6e5;
     --ok: #15803d;
     --ok-soft: #e7f6ec;
     --warn: #b45309;
@@ -1058,9 +1058,9 @@ body[data-theme="dark"] {
     --text: #e6edf7;
     --muted: #9aa8bd;
     --border: #27334a;
-    --accent: #a78bfa;
-    --accent-dark: #c4b5fd;
-    --accent-soft: #2a2150;
+    --accent: #6eb75a;
+    --accent-dark: #8fd47a;
+    --accent-soft: #1c3320;
     --ok: #4ade80;
     --ok-soft: #14301f;
     --warn: #fbbf24;
