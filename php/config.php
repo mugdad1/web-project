@@ -20,7 +20,7 @@ return [
     ],
 
     // Used to build the reset link that is emailed.
-    'app_url' => rtrim($env('APP_URL', 'http://127.0.0.1:8080/m4'), '/'),
+    'app_url' => rtrim($env('APP_URL', 'http://127.0.0.1:8080/php'), '/'),
 
     // For local development: also reveal the reset link on the page and
     // append every outgoing mail to storage/mail.log. Turn this off when the

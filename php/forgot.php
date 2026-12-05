@@ -104,10 +104,10 @@ page_header('Forgot password');
         <p class="muted">
             <?php if ($smtpReady): ?>
                 Check the spam folder if it does not arrive. Every message is
-                also written to <code>m4/storage/mail.log</code>.
+                also written to <code>php/storage/mail.log</code>.
             <?php else: ?>
                 With no SMTP configured, the message is written to
-                <code>m4/storage/mail.log</code>.
+                <code>php/storage/mail.log</code>.
             <?php endif; ?>
         </p>
     <?php endif; ?>

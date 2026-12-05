@@ -62,13 +62,13 @@ Creates the tables and seeds an admin:
 
 ## 3. Run
 
-With Apache + PHP-FPM, point the document root at `web-project/m4` and open
+With Apache + PHP-FPM, point the document root at `web-project/php` and open
 `/`. The landing page is public; signing in opens the dashboard.
 
 For a quick local check without Apache:
 
 ```bash
-php -S 127.0.0.1:8080 -t /home/mugdad/projects/web-project/m4
+php -S 127.0.0.1:8080 -t /home/mugdad/projects/web-project/php
 # → http://127.0.0.1:8080/
 ```
 
