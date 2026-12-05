@@ -270,6 +270,25 @@ function user_role_label(mysqli $conn, array $user): string
 }
 
 /**
+ * True when the user owns the team (created it) or is a site admin. Only the
+ * owner may change roles or delete the team; other team admins can still
+ * manage tasks and add/remove regular members.
+ */
+function can_own_team(mysqli $conn, int $teamId, array $user): bool
+{
+    if (($user['role'] ?? '') === 'admin') {
+        return true;
+    }
+
+    $stmt = $conn->prepare('SELECT created_by FROM teams WHERE id = ? LIMIT 1');
+    $stmt->bind_param('i', $teamId);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+
+    return $row !== null && (int) $row['created_by'] === (int) ($user['id'] ?? 0);
+}
+
+/**
  * Loads a team the user may open. Returns null when the team does not exist
  * or the user is neither a member nor a site admin.
  */

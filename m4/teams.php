@@ -61,7 +61,7 @@ page_header('My teams', $user);
                     <a class="btn btn-small btn-secondary" href="chat.php?team=<?= (int) $team['id'] ?>">Chat</a>
                     <a class="btn btn-small btn-secondary" href="team.php?id=<?= (int) $team['id'] ?>">Manage</a>
 
-                    <?php if ($isGlobalAdmin || $team['role'] === 'admin'): ?>
+                    <?php if ($isGlobalAdmin || (int) $team['created_by'] === (int) $user['id']): ?>
                         <form class="inline-form" method="post"
                               action="team.php?id=<?= (int) $team['id'] ?>"
                               onsubmit="return confirm('Delete <?= e($team['name']) ?> for everyone? This cannot be undone.');">

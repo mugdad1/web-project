@@ -39,6 +39,7 @@ if ($access === null) {
 $team = $access['team'];
 $myRole = $access['role'];
 $canManage = $access['can_manage'];
+$isOwner = can_own_team($conn, $teamId, $user);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
@@ -69,6 +70,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $role = post('role');
 
         if (!in_array($role, ['admin', 'member'], true)) {
+            $role = 'member';
+        }
+
+        // Only the owner may hand out admin rights.
+        if (!$isOwner) {
             $role = 'member';
         }
 
@@ -120,6 +126,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $memberId = (int) ($_POST['user_id'] ?? 0);
         $role = post('role');
 
+        if (!$isOwner) {
+            flash('Only the team owner can change roles.', 'error');
+            redirect('team.php?id=' . $teamId);
+        }
+
+        if ($memberId === (int) ($team['created_by'] ?? 0)) {
+            flash('The team owner’s role cannot be changed.', 'error');
+            redirect('team.php?id=' . $teamId);
+        }
+
         if (!in_array($role, ['admin', 'member'], true)) {
             $role = 'member';
         }
@@ -155,7 +171,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('team.php?id=' . $teamId);
         }
 
-        if ($current === null) {
+        if ($memberId === (int) ($team['created_by'] ?? 0)) {
+            flash('The team owner cannot be removed.', 'error');
+        } elseif ($current === null) {
             flash('That person is not in this team.', 'error');
         } elseif ($current === 'admin' && team_admin_count($conn, $teamId) <= 1) {
             flash('You cannot remove the last team admin. Make someone else admin first.', 'error');
@@ -177,6 +195,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($current === null) {
             flash('You are not a member of this team.', 'error');
+        } elseif ($userId === (int) ($team['created_by'] ?? 0) && $memberCount > 1) {
+            flash('You own this team. Delete it instead of leaving, or ask a site admin for help.', 'error');
         } elseif (
             $current === 'admin'
             && team_admin_count($conn, $teamId) <= 1
@@ -227,6 +247,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'delete') {
+        if (!$isOwner) {
+            flash('Only the team owner can delete the team.', 'error');
+            redirect('team.php?id=' . $teamId);
+        }
+
         $stmt = $conn->prepare('DELETE FROM teams WHERE id = ?');
         $stmt->bind_param('i', $teamId);
         $stmt->execute();
@@ -340,6 +365,7 @@ page_header('Team · ' . $team['name'], $user);
                     <?php
                     $memberId = (int) $member['user_id'];
                     $isMe = $memberId === $userId;
+                    $isOwnerMember = $memberId === (int) ($team['created_by'] ?? 0);
                     $isLastAdmin = $member['role'] === 'admin'
                         && team_admin_count($conn, $teamId) <= 1;
                     ?>
@@ -350,7 +376,7 @@ page_header('Team · ' . $team['name'], $user);
                         </td>
                         <td><?= e($member['email']) ?></td>
                         <td>
-                            <?php if ($canManage): ?>
+                            <?php if ($isOwner): ?>
                                 <form class="inline-form" method="post"
                                       action="team.php?id=<?= $teamId ?>">
                                     <?= csrf_field() ?>
@@ -371,6 +397,8 @@ page_header('Team · ' . $team['name'], $user);
                             <td>
                                 <?php if ($isMe): ?>
                                     <span class="muted">You</span>
+                                <?php elseif ($isOwnerMember): ?>
+                                    <span class="muted">Owner</span>
                                 <?php elseif ($isLastAdmin): ?>
                                     <span class="muted">Last admin</span>
                                 <?php else: ?>
@@ -396,8 +424,8 @@ page_header('Team · ' . $team['name'], $user);
                 <h3>Add a member</h3>
             </div>
             <p class="muted">
-                They must already have an account. They join immediately, and you
-                can remove them or change their role at any time.
+                They must already have an account. They join immediately. You can
+                remove members at any time; only the team owner can change roles.
             </p>
             <form class="inline-form" method="post" action="team.php?id=<?= $teamId ?>">
                 <?= csrf_field() ?>
@@ -405,11 +433,13 @@ page_header('Team · ' . $team['name'], $user);
                 <label class="sr-only" for="member-email">Email</label>
                 <input type="email" id="member-email" name="email" required
                        placeholder="name@email.com">
-                <label class="sr-only" for="member-role">Role</label>
-                <select id="member-role" name="role">
-                    <option value="member">Member</option>
-                    <option value="admin">Admin</option>
-                </select>
+                <?php if ($isOwner): ?>
+                    <label class="sr-only" for="member-role">Role</label>
+                    <select id="member-role" name="role">
+                        <option value="member">Member</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                <?php endif; ?>
                 <button class="btn" type="submit">Add member</button>
             </form>
         </div>
@@ -476,7 +506,7 @@ page_header('Team · ' . $team['name'], $user);
         </form>
     <?php endif; ?>
 
-    <?php if ($canManage): ?>
+    <?php if ($isOwner): ?>
         <form method="post" action="team.php?id=<?= $teamId ?>"
               onsubmit="return confirm('Delete this team for everyone? This cannot be undone.');">
             <?= csrf_field() ?>
