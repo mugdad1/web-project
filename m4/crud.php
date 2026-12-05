@@ -91,7 +91,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $status = post('status');
         $priority = post('priority');
         $assigneeId = (int) post('assignee_id');
-        $progress = (int) post('progress');
 
         $errors = [];
 
@@ -111,10 +110,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = 'Use a valid due date in YYYY-MM-DD format.';
             }
         }
-        if ($progress < 0 || $progress > 100) {
-            $errors[] = 'Progress must be between 0 and 100.';
-        }
-
         $assigneeName = null;
 
         if ($assigneeId > 0) {
@@ -135,10 +130,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        // Progress follows the status. A task that is still in progress keeps
+        // whatever percentage it already had; the board and task page are
+        // where the percentage is fine-tuned.
         if ($status === 'done') {
             $progress = 100;
         } elseif ($status === 'todo') {
             $progress = 0;
+        } elseif ($action === 'update' && $task !== null) {
+            $progress = (int) $task['progress'];
+        } else {
+            $progress = 50;
         }
 
         if ($errors !== []) {
@@ -199,6 +201,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         flash($stmt->affected_rows > 0 ? 'Task updated.' : 'No changes were saved.');
         redirect('crud.php?team=' . $teamId);
+    }
+
+    if ($action === 'assign') {
+        if (!$task) {
+            flash('Task not found.', 'error');
+            redirect($teamId > 0 ? 'crud.php?team=' . $teamId : 'crud.php');
+        }
+
+        if (!$targetCanManage) {
+            flash('Only the team admin can assign tasks.', 'error');
+            redirect('crud.php?team=' . $targetTeamId);
+        }
+
+        $assigneeId = (int) post('assignee_id');
+        $assigneeName = null;
+
+        if ($assigneeId > 0) {
+            $stmt = $conn->prepare(
+                'SELECT u.first_name, u.last_name
+                 FROM team_members tm
+                 JOIN users u ON u.id = tm.user_id
+                 WHERE tm.team_id = ? AND tm.user_id = ? LIMIT 1'
+            );
+            $stmt->bind_param('ii', $targetTeamId, $assigneeId);
+            $stmt->execute();
+            $person = $stmt->get_result()->fetch_assoc();
+
+            if (!$person) {
+                flash('Choose an assignee from this team.', 'error');
+                redirect('crud.php?team=' . $targetTeamId);
+            }
+
+            $assigneeName = trim($person['first_name'] . ' ' . $person['last_name']);
+        }
+
+        $assigneeValue = $assigneeId > 0 ? $assigneeId : null;
+        $stmt = $conn->prepare('UPDATE items SET assignee = ?, assignee_id = ? WHERE id = ?');
+        $stmt->bind_param('sii', $assigneeName, $assigneeValue, $taskId);
+        $stmt->execute();
+
+        flash($assigneeId > 0 ? 'Task assigned to ' . $assigneeName . '.' : 'Task is now unassigned.');
+        redirect('crud.php?team=' . $targetTeamId);
     }
 
     if ($action === 'status') {
@@ -509,7 +553,30 @@ $selectedAssignee = $editing !== null
                                             </a>
                                         </td>
                                     <?php endif; ?>
-                                    <td><?= e((string) ($task['assignee'] ?? '')) ?: '—' ?></td>
+                                    <td>
+                                        <?php if ($taskCanManage): ?>
+                                            <form class="inline-form" method="post" action="crud.php">
+                                                <?= csrf_field() ?>
+                                                <input type="hidden" name="team" value="<?= $rowTeamId ?>">
+                                                <input type="hidden" name="action" value="assign">
+                                                <input type="hidden" name="id" value="<?= (int) $task['id'] ?>">
+                                                <label class="sr-only" for="a-<?= (int) $task['id'] ?>">Assignee</label>
+                                                <select id="a-<?= (int) $task['id'] ?>" name="assignee_id"
+                                                        style="max-width:150px">
+                                                    <option value="0">Unassigned</option>
+                                                    <?php foreach ($members as $member): ?>
+                                                        <option value="<?= (int) $member['user_id'] ?>"
+                                                            <?= (int) ($task['assignee_id'] ?? 0) === (int) $member['user_id'] ? 'selected' : '' ?>>
+                                                            <?= e($member['first_name'] . ' ' . $member['last_name']) ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                                <button class="btn btn-small btn-secondary" type="submit">Assign</button>
+                                            </form>
+                                        <?php else: ?>
+                                            <?= e((string) ($task['assignee'] ?? '')) ?: '—' ?>
+                                        <?php endif; ?>
+                                    </td>
                                     <td><span class="priority <?= e($priority) ?>"><?= e(task_priority_label($priority)) ?></span></td>
                                     <td><span class="status <?= e(task_status_class($status)) ?>"><?= e(task_status_label($status)) ?></span></td>
                                     <td>
@@ -647,10 +714,6 @@ $selectedAssignee = $editing !== null
                             </option>
                         <?php endforeach; ?>
                     </select>
-
-                    <label for="progress">Progress (%)</label>
-                    <input type="number" id="progress" name="progress" min="0" max="100" step="5"
-                           value="<?= (int) ($editing['progress'] ?? 0) ?>">
 
                     <div class="form-actions">
                         <button class="btn" type="submit">
