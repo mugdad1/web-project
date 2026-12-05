@@ -5,9 +5,17 @@ JavaScript — using only what we learned in the labs. Forms use `method="get"`
 and just move you to another page; nothing is saved until the PHP + Database
 milestone.
 
-**Since 2026-11-22 the project is in M2 (CSS) and M3 (JavaScript)**, so the
-pages now carry a shared stylesheet and a shared script. This guide still
-documents the HTML structure, which has not changed.
+**M2 (CSS), M3 (JavaScript) and M4 (PHP + database) are now complete** (2026-12-05),
+so the pages carry a shared stylesheet, a shared script and a real backend. This
+guide still documents the HTML structure, which has not changed.
+
+The other layers have their own guides:
+
+| Layer | Guide |
+|---|---|
+| CSS | [`../css/css.md`](../css/css.md) |
+| JavaScript | [`../js/js.md`](../js/js.md) |
+| PHP + database | [`../php/php.md`](../php/php.md) |
 
 ---
 
