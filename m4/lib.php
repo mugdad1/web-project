@@ -249,6 +249,27 @@ function user_teams(mysqli $conn, int $userId): array
 }
 
 /**
+ * Label for the topbar role badge. A site admin is "admin"; someone who
+ * administers at least one team is "team admin"; everyone else is "member".
+ */
+function user_role_label(mysqli $conn, array $user): string
+{
+    if (($user['role'] ?? '') === 'admin') {
+        return 'admin';
+    }
+
+    $userId = (int) ($user['id'] ?? 0);
+    $stmt = $conn->prepare(
+        "SELECT COUNT(*) AS total FROM team_members WHERE user_id = ? AND role = 'admin'"
+    );
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $total = (int) ($stmt->get_result()->fetch_assoc()['total'] ?? 0);
+
+    return $total > 0 ? 'team admin' : 'member';
+}
+
+/**
  * Loads a team the user may open. Returns null when the team does not exist
  * or the user is neither a member nor a site admin.
  */

@@ -24,6 +24,16 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
 
     if ($user !== null) {
         $isAdmin = ($user['role'] ?? '') === 'admin';
+        $roleLabel = (string) ($user['role'] ?? 'member');
+
+        if (function_exists('user_role_label') && function_exists('db')) {
+            try {
+                $roleLabel = user_role_label(db(), $user);
+            } catch (Throwable $e) {
+                // Fall back to the site role if the lookup fails.
+            }
+        }
+
         $firstName = (string) ($user['first_name'] ?? '');
         $fullName = trim($firstName . ' ' . (string) ($user['last_name'] ?? ''));
         $initial = $firstName !== '' ? strtoupper($firstName[0]) : 'U';
@@ -80,7 +90,7 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
         <header class="topbar">
             <h1>
                 <?= e($title) ?>
-                <span class="role-badge"><?= e((string) ($user['role'] ?? 'member')) ?></span>
+                <span class="role-badge"><?= e($roleLabel) ?></span>
             </h1>
 
             <div class="topbar-actions">
