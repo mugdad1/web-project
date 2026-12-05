@@ -87,13 +87,12 @@ UI mockup only. The PHP app checks the real role on the server
 
 | Path | What it covers |
 |---|---|
-| `manual/README.md` | Index of the code guides |
-| `manual/html/html.md` | HTML structure and site flow |
-| `manual/html/html-ar.md` | The same, in Arabic |
-| `manual/html/pages/` | Per-page notes |
-| `manual/css/css.md` | CSS tokens, shells, components, dark theme |
-| `manual/js/js.md` | `js/app.js` features, storage keys, start-up order |
-| `manual/php/php.md` | PHP + database: stack, auth, permissions, schema, testing |
+| `manual/README.md` | Index of the code guides (English + Arabic) |
+| `manual/html/html.md`, `html-ar.md` | HTML structure and site flow |
+| `manual/html/pages/` | Per-page notes (Arabic under `ar/`) |
+| `manual/css/css.md`, `css-ar.md` | CSS tokens, shells, components, dark theme |
+| `manual/js/js.md`, `js-ar.md` | `js/app.js` features, storage keys, start-up order |
+| `manual/php/php.md`, `php-ar.md` | PHP + database: stack, auth, permissions, schema, testing |
 
 ## Running it
 
