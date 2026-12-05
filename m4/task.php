@@ -88,6 +88,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute();
 
         flash('Progress updated to ' . $value . '%.');
+    } elseif ($action === 'assignee' && $canManage) {
+        $assigneeId = (int) post('assignee_id');
+        $assigneeName = null;
+
+        if ($assigneeId > 0) {
+            $stmt = $conn->prepare(
+                'SELECT u.first_name, u.last_name
+                 FROM team_members tm
+                 JOIN users u ON u.id = tm.user_id
+                 WHERE tm.team_id = ? AND tm.user_id = ? LIMIT 1'
+            );
+            $stmt->bind_param('ii', $taskTeamId, $assigneeId);
+            $stmt->execute();
+            $person = $stmt->get_result()->fetch_assoc();
+
+            if (!$person) {
+                flash('Choose an assignee from this team.', 'error');
+                redirect('task.php?id=' . $id);
+            }
+
+            $assigneeName = trim($person['first_name'] . ' ' . $person['last_name']);
+        }
+
+        $assigneeValue = $assigneeId > 0 ? $assigneeId : null;
+        $stmt = $conn->prepare('UPDATE items SET assignee = ?, assignee_id = ? WHERE id = ?');
+        $stmt->bind_param('sii', $assigneeName, $assigneeValue, $id);
+        $stmt->execute();
+
+        flash($assigneeId > 0 ? 'Task assigned to ' . $assigneeName . '.' : 'Task is now unassigned.');
     } elseif ($action === 'note') {
         $body = post('body');
 
@@ -133,6 +162,21 @@ $stmt->bind_param('i', $id);
 $stmt->execute();
 $notes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
+$teamMembers = [];
+
+if ($taskTeamId > 0) {
+    $stmt = $conn->prepare(
+        'SELECT u.id, u.first_name, u.last_name, tm.role
+         FROM team_members tm
+         JOIN users u ON u.id = tm.user_id
+         WHERE tm.team_id = ?
+         ORDER BY u.first_name, u.last_name'
+    );
+    $stmt->bind_param('i', $taskTeamId);
+    $stmt->execute();
+    $teamMembers = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+}
+
 $status = (string) ($task['status'] ?? 'todo');
 $priority = (string) ($task['priority'] ?? 'medium');
 $pct = task_progress($task);
@@ -175,6 +219,26 @@ page_header('Task details', $user);
 
     <?php if ($canWork): ?>
         <div class="task-editors">
+            <?php if ($canManage): ?>
+                <form class="task-editor" method="post" action="task.php?id=<?= $id ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="assignee">
+                    <label for="task-assignee">Assignee</label>
+                    <select id="task-assignee" name="assignee_id">
+                        <option value="0">Unassigned</option>
+                        <?php foreach ($teamMembers as $member): ?>
+                            <option value="<?= (int) $member['id'] ?>"
+                                <?= (int) ($task['assignee_id'] ?? 0) === (int) $member['id'] ? 'selected' : '' ?>>
+                                <?= e($member['first_name'] . ' ' . $member['last_name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-actions">
+                        <button class="btn btn-small" type="submit">Save assignee</button>
+                    </div>
+                </form>
+            <?php endif; ?>
+
             <form class="task-editor" method="post" action="task.php?id=<?= $id ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="status">
@@ -230,6 +294,8 @@ page_header('Task details', $user);
             <?php if ($canManage): ?>
                 <a class="btn btn-secondary"
                    href="crud.php?team=<?= $taskTeamId ?>&edit=<?= $id ?>#add">Edit in task board</a>
+                <a class="btn btn-secondary"
+                   href="team.php?id=<?= $taskTeamId ?>">Add or remove members</a>
             <?php endif; ?>
         </div>
     <?php endif; ?>
