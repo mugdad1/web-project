@@ -23,8 +23,9 @@ uses `mysqli` too.
 The site works like a small ClickUp:
 
 - **Every account can own several teams.** The creator is that team's admin.
-- **A team admin** adds members by email, removes them, changes roles, and
-  creates, edits or deletes the team's tasks.
+- **A team admin** adds members by email, removes regular members, and
+  creates, edits or deletes the team's tasks. Only the **team owner** (the
+  creator) or a site admin can change roles or delete the team.
 - **A member** sees only the tasks assigned to them, can change their status
   and progress, and can add notes.
 - **Each team has its own tasks and its own chat**; nothing is shared across

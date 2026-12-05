@@ -1,109 +1,123 @@
 # web-project
 
-Project management site for the Web Programming subject.
+Project management site for the Web Programming subject — a small ClickUp-style
+workspace with multiple teams, team-scoped tasks, notes and chat.
 
-**Current milestone: M2 CSS + M3 JavaScript (started 2026-11-22).** Styling and
-behaviour are being added page by page. The home and dashboard screens use a
-workspace shell (sidebar + topbar) and a purple palette inspired by common
-project-management UIs such as ClickUp — original markup and CSS, no copied
-assets or logos. **Target stack:** HTML, CSS, JavaScript, PHP + database.
+**Status: M1–M4 complete (2026-12-05).** HTML, CSS and JavaScript are finished,
+and the PHP + database application is built, deployed and tested. Only final
+touches and end-to-end testing remain.
 
-## Pages
+**Stack:** HTML, CSS, JavaScript, PHP 8 + MariaDB. No framework, no bundler, no
+Composer dependency.
+
+## Two parts
+
+| Part | Where | What |
+|---|---|---|
+| Static pages | repo root (`*.html`, `css/`, `js/`) | the M1–M3 mockup, kept for reference and grading |
+| Real application | `php/` | the M4 app: sessions, database, teams, tasks, chat, email |
+
+The PHP app is the live site. The static pages still use `method="get"` demo
+forms and browser-local `localStorage`; they are not the backend.
+
+## Static pages
 
 | File | What it is |
 |---|---|
-| `index.html` | Landing page — guest: gradient background, hero, feature cards, steps |
+| `index.html` | Landing page — gradient background, hero, feature cards, steps |
 | `signup.html` | Registration form |
 | `signin.html` | Login form |
-| `home.html` | Home screen (authed): sidebar, welcome hero, priorities, dashboard + task list, chat composer, add-task form, admin-gated members, notifications |
-| `dashboard.html` | Main screen (authed): sidebar, stats, priorities, task board, chat link |
-| `profile.html` | Own profile (authed) |
-| `edit-profile.html` | Edit own profile (authed) |
-| `settings.html` | Settings (authed): Light / Dark appearance switch |
-| `new-task.html` | Create a task (authed) |
-| `new-team.html` | Create a team (authed) |
-| `chat.html` | Team chat (authed) |
-| `task-details.html` | Single task view (authed) |
+| `home.html` | Home screen: sidebar, welcome hero, priorities, dashboard + task list, chat composer, add-task form, members, notifications |
+| `dashboard.html` | Dashboard: stats, priorities, task board, chat link |
+| `profile.html` | Own profile |
+| `edit-profile.html` | Edit own profile |
+| `settings.html` | Light / Dark appearance switch |
+| `new-task.html` | Create a task |
+| `new-team.html` | Create a team |
+| `chat.html` | Team chat |
+| `task-details.html` | Single task view |
 | `layout.html` | Shared nav/footer template — **reference, not a real page** |
 
-Guest pages (`index`, `signup`, `signin`) intentionally have a shorter nav than
-the authed pages. `layout.html` is the shared structure to copy from.
+The static pages use the purple M2 palette. The PHP app uses the final green
+theme.
+
+## PHP application (`php/`)
+
+| Page | What it does |
+|---|---|
+| `index.php` | Public landing page at `/` |
+| `signup.php`, `signin.php`, `signout.php` | Accounts and sessions |
+| `forgot.php`, `reset.php` | Password reset by email |
+| `home.php` | My tasks across teams, my progress, my teams |
+| `teams.php`, `new_team.php` | Team hub and team creation |
+| `team.php?id=…` | Members, roles, add/remove, leave, delete |
+| `dashboard.php` | Cross-team dashboard, or one team with `?team=…` |
+| `crud.php` | My tasks, or a team board with `?team=…` |
+| `task.php?id=…` | Task details, status, priority, progress, notes |
+| `chat.php?team=…` | Team-only chat (`general`, `project-updates`) |
+| `profile.php`, `edit_profile.php` | Profile and stats |
+| `settings.php` | Theme and password change |
+| `admin.php` | Basic-Auth read-only database viewer |
+| `layout.php`, `lib.php`, `db.php`, `config.php`, `mailer.php` | Shared shell, helpers, connection, config, mail |
+| `install.php`, `schema.sql` | Schema, migrations and seed admin |
+
+Roles are checked on the server: a site admin opens `admin.php`; the **team
+owner** (`teams.created_by`) can change roles and delete the team; other team
+admins manage tasks and regular members; a member sees only their own tasks.
 
 ## Shared assets
 
 | Path | What it is |
 |---|---|
-| `css/style.css` | The whole stylesheet — tokens, layout, sidebar/topbar, cards, forms, tables, chat, status pills, dark theme, responsive rules |
-| `js/app.js` | The whole script — active nav, form validation, dashboard progress bars and totals, notification read state, chat send, profile preview, task-details query string, home add-task/add-member, demo role switch, light/dark theme |
+| `css/style.css` | Static stylesheet — tokens, layout, cards, forms, tables, chat, dark theme, responsive rules |
+| `js/app.js` | Static script — nav, validation, dashboard bars/totals, notifications, chat, profile preview, demo role switch, theme |
+| `php/css/style.css`, `php/css/app.css` | The app's stylesheet and its PHP-only additions |
+| `docs/` | Code guides for every layer |
 
-Both are linked from every page. No framework, no bundler, no dependency.
+Both static assets are linked from every static page. No framework, no bundler.
 
-### Home screen and the demo role
+### The demo role is not security
 
-`home.html` now carries the dashboard, a chat composer and a quick add-task form
-directly on the home screen. The Members panel has an **Admin / Member** demo
-switch: `app.js` hides every `[data-admin-only]` block for the member role (on
-home and on `new-team.html`). This is a UI mockup only — **not security**.
-The PHP milestone must check the role on the server before adding members.
-
-### Appearance
-
-`settings.html` has a **Light / Dark** switch. `app.js` sets `data-theme` on
-`<body>` and saves the choice in `localStorage`; `style.css` swaps the colour
-tokens (and a few hardcoded surfaces) under `body[data-theme="dark"]`.
+`home.html` and `new-team.html` have an **Admin / Member** switch. `app.js`
+hides `[data-admin-only]` blocks, but anyone can change it in DevTools. It is a
+UI mockup only. The PHP app checks the real role on the server
+(`team_access()`, `can_manage_team()`, `can_own_team()`).
 
 ## Docs
 
 | Path | What it covers |
 |---|---|
-| `docs/html/html.md` | Everything about the HTML we are using |
+| `docs/README.md` | Index of the code guides |
+| `docs/html/html.md` | HTML structure and site flow |
 | `docs/html/html-ar.md` | The same, in Arabic |
 | `docs/html/pages/` | Per-page notes |
+| `docs/css/css.md` | CSS tokens, shells, components, dark theme |
+| `docs/js/js.md` | `js/app.js` features, storage keys, start-up order |
+| `docs/php/php.md` | PHP + database: stack, auth, permissions, schema, testing |
 
 ## Running it
 
-No build step and no dependencies.
+Live site: **`http://100.92.54.61:8080/`** (Apache + PHP-FPM on the `asus` host,
+document root `/srv/web-project/php`).
 
-**Windows** — nothing to install, it uses only what ships with Windows. Right-click
-PowerShell → *Run as administrator*, then:
-
-```powershell
-cd path\to\web-project
-powershell -ExecutionPolicy Bypass -File .\serve.ps1
-```
-
-It serves the folder at `http://127.0.0.1:8099/index.html` and opens the browser.
-Use `-Port 8100` if 8099 is taken; Ctrl+C stops it.
-
-**Linux / macOS / anywhere with Python:**
+Local PHP app:
 
 ```bash
-python3 -m http.server 8080
+php php/install.php          # first run: tables, migrations, seed admin
+php -S 127.0.0.1:8080 -t php
 # → http://127.0.0.1:8080/
 ```
 
-Opening the files directly with `file://` works too (no `fetch`, no ES modules,
-no storage), but a server is closer to how it will be graded.
+Database settings come from `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`,
+`DB_PASS`; mail settings from `SMTP_*` and `MAIL_*`. With no SMTP configured,
+mail is appended to `php/storage/mail.log`.
 
-## Before the PHP milestone
+Static pages, without PHP:
 
-The forms are all `method="get"` placeholders. That is fine for a mockup, but
-the three auth forms carry a password field and **must** switch to
-`method="post"` with server-side sessions before any backend is wired up — see
-the warning in `docs/html/html.md` §4. Passwords need
-`password_hash()` / `password_verify()`, and must never touch a URL.
+```bash
+python3 -m http.server 8080
+# → http://127.0.0.1:8080/index.html
+```
 
-**What is safe right now (2026-09-27):** the `password` inputs in `signin.html`
-and `signup.html` deliberately carry **no `name` attribute**, so nothing is
-submitted and no password can reach a URL, browser history, a `Referer` header
-or a server access log. They are still `type="password" required` so the markup
-shows the real shape and the browser still masks and validates the field.
-
-When the backend arrives, these three changes must land **in the same commit**:
-
-1. `method="get"` → `method="post"`
-2. restore `name="email"` and `name="password"` on the inputs
-3. handle the POST server-side and hold a PHP session
-
-`new-team.html` has no password, but its member emails would reach the URL, so
-it needs the same `method="post"` change.
+Opening the static files directly with `file://` also works, but a server is
+closer to how they are graded.
