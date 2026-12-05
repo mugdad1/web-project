@@ -1058,14 +1058,14 @@ body[data-theme="dark"] {
     --text: #e6edf7;
     --muted: #9aa8bd;
     --border: #27334a;
-    --accent: #092091;
-    --accent-dark: #110891;
-    --accent-soft: #2a2150;
+    --accent: #364fcc;
+    --accent-dark: #615bb1;
+    --accent-soft: #1a3aa5;
     --ok: #4ade80;
     --ok-soft: #14301f;
     --warn: #fbbf24;
     --warn-soft: #35280d;
-    --danger: #f87171;
+    --danger: #b94040;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .18);
 }
 
@@ -1075,6 +1075,10 @@ body[data-theme="dark"] button,
 body[data-theme="dark"] .btn,
 body[data-theme="dark"] nav a[aria-current="page"],
 body[data-theme="dark"] .side-nav a[aria-current="page"] {
+    color: #fff;
+}
+
+body[data-theme="dark"] nav a:hover {
     color: #fff;
 }
 
@@ -1130,16 +1134,16 @@ body[data-theme="dark"] .theme-btn:hover {
 
 
 body[data-theme="dark"] .hero {
-    background: linear-gradient(120deg, #2e1065 0%, #6d28d9 55%, #9d174d 100%);
+    background: linear-gradient(120deg, #1e2a78 0%, #364fcc 55%, #615bb1 100%);
 }
 
 body[data-theme="dark"].home-page {
     background-color: #0b1220;
     background-image:
         repeating-linear-gradient(135deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 26px),
-        radial-gradient(circle at 10% 12%, rgba(167, 139, 250, .16), transparent 34rem),
+        radial-gradient(circle at 10% 12%, rgba(54, 79, 204, .18), transparent 34rem),
         radial-gradient(circle at 92% 4%, rgba(15, 118, 110, .08), transparent 30rem),
-        linear-gradient(135deg, #0b1220 0%, #141026 45%, #1c1020 100%);
+        linear-gradient(135deg, #0b1220 0%, #0d1530 45%, #0b1220 100%);
 }
 
 body[data-theme="dark"].home-page header {
@@ -1161,8 +1165,8 @@ body[data-theme="dark"].home-page header {
     flex-direction: column;
     gap: 18px;
     padding: 20px 14px;
-    background: linear-gradient(180deg, #241547 0%, #150e29 100%);
-    color: #efe9ff;
+    background: linear-gradient(180deg, #16301f 0%, #0a1710 100%);
+    color: #e6f3e1;
 }
 
 .workspace {
@@ -1213,7 +1217,7 @@ body[data-theme="dark"].home-page header {
     gap: 10px;
     padding: 9px 12px;
     border-radius: 8px;
-    color: #cbbde9;
+    color: #b9d3b1;
     font-size: .9rem;
     font-weight: 500;
     text-decoration: none;
@@ -1247,7 +1251,7 @@ body[data-theme="dark"].home-page header {
 .sidebar-foot a {
     padding: 8px 12px;
     border-radius: 8px;
-    color: #b9a8dd;
+    color: #a9c4a1;
     font-size: .85rem;
     text-decoration: none;
 }
@@ -1942,9 +1946,9 @@ body[data-theme="dark"].landing-page {
     background-color: #0b1220;
     background-image:
         repeating-linear-gradient(135deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 28px),
-        radial-gradient(circle at 12% 10%, rgba(167, 139, 250, .16), transparent 34rem),
+        radial-gradient(circle at 12% 10%, rgba(54, 79, 204, .18), transparent 34rem),
         radial-gradient(circle at 90% 6%, rgba(15, 118, 110, .08), transparent 30rem),
-        linear-gradient(135deg, #0b1220 0%, #141026 50%, #1c1020 100%);
+        linear-gradient(135deg, #0b1220 0%, #0d1530 50%, #0b1220 100%);
 }
 
 body[data-theme="dark"].landing-page header {
@@ -1953,7 +1957,7 @@ body[data-theme="dark"].landing-page header {
 }
 
 body[data-theme="dark"] .landing-hero {
-    background: linear-gradient(125deg, #2e1065 0%, #6d28d9 55%, #9d174d 100%);
+    background: linear-gradient(125deg, #1e2a78 0%, #364fcc 55%, #615bb1 100%);
 }
 
 @media (max-width: 760px) {
