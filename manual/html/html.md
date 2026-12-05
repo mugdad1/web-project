@@ -184,5 +184,5 @@ actual code in every page, open `pages/`:
 
 Arabic versions of every page guide are in `pages/ar/`.
 
-Next guides will come in `docs/css/`, `docs/js/`, `docs/php/` as we reach those
-milestones.
+The CSS, JavaScript and PHP guides are in `../css/css.md`, `../js/js.md` and
+`../php/php.md`. Arabic versions are added alongside them.

@@ -72,7 +72,7 @@ admins manage tasks and regular members; a member sees only their own tasks.
 | `css/style.css` | Static stylesheet — tokens, layout, cards, forms, tables, chat, dark theme, responsive rules |
 | `js/app.js` | Static script — nav, validation, dashboard bars/totals, notifications, chat, profile preview, demo role switch, theme |
 | `php/css/style.css`, `php/css/app.css` | The app's stylesheet and its PHP-only additions |
-| `docs/` | Code guides for every layer |
+| `manual/` | Code guides for every layer |
 
 Both static assets are linked from every static page. No framework, no bundler.
 
@@ -87,13 +87,13 @@ UI mockup only. The PHP app checks the real role on the server
 
 | Path | What it covers |
 |---|---|
-| `docs/README.md` | Index of the code guides |
-| `docs/html/html.md` | HTML structure and site flow |
-| `docs/html/html-ar.md` | The same, in Arabic |
-| `docs/html/pages/` | Per-page notes |
-| `docs/css/css.md` | CSS tokens, shells, components, dark theme |
-| `docs/js/js.md` | `js/app.js` features, storage keys, start-up order |
-| `docs/php/php.md` | PHP + database: stack, auth, permissions, schema, testing |
+| `manual/README.md` | Index of the code guides |
+| `manual/html/html.md` | HTML structure and site flow |
+| `manual/html/html-ar.md` | The same, in Arabic |
+| `manual/html/pages/` | Per-page notes |
+| `manual/css/css.md` | CSS tokens, shells, components, dark theme |
+| `manual/js/js.md` | `js/app.js` features, storage keys, start-up order |
+| `manual/php/php.md` | PHP + database: stack, auth, permissions, schema, testing |
 
 ## Running it
 

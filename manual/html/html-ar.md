@@ -171,5 +171,5 @@ PHP + قاعدة البيانات.
 `profile.md`، `edit-profile.md`، `new-task.md`، `new-team.md`،
 `dashboard.md`، `task-details.md`، `chat.md`
 
-الأدلة القادمة ستكون في `docs/css/` و `docs/js/` و `docs/php/` عندما نصل
-لتلك المراحل.
+أدلة CSS وJavaScript وPHP موجودة في `../css/css.md` و`../js/js.md`
+و`../php/php.md`، ومعها نسخ عربية.
