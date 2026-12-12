@@ -88,6 +88,7 @@ php -S 127.0.0.1:8080 -t /home/mugdad/projects/web-project/php
 | `chat.php?team=…` | Team-only chat with `# general` and `# project-updates` |
 | `profile.php`, `edit_profile.php` | Profile, task stats and profile editing |
 | `settings.php` | Theme and password change |
+| `about.php` | About page (public): what the site does, who built it, the stack |
 | `new_team.php` | Create a team (optionally add one member) |
 | `new_task.php` | Redirects to the team task board |
 | `admin.php` | Basic-Auth read-only database viewer |

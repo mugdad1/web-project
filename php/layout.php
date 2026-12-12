@@ -69,6 +69,7 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
             <a href="dashboard.php" <?= $script === 'dashboard.php' ? 'aria-current="page"' : '' ?>>Dashboard</a>
             <a href="profile.php" <?= in_array($script, ['profile.php', 'edit_profile.php'], true) ? 'aria-current="page"' : '' ?>>Profile</a>
             <a href="settings.php" <?= $script === 'settings.php' ? 'aria-current="page"' : '' ?>>Settings</a>
+            <a href="about.php" <?= $script === 'about.php' ? 'aria-current="page"' : '' ?>>About</a>
             <?php if ($isAdmin): ?>
                 <a href="admin.php" <?= $script === 'admin.php' ? 'aria-current="page"' : '' ?>>Admin data</a>
             <?php endif; ?>
@@ -146,6 +147,7 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
         <h1>Project Management Site</h1>
         <nav>
             <a href="index.php">Home</a>
+            <a href="about.php" <?= $script === 'about.php' ? 'aria-current="page"' : '' ?>>About</a>
             <a href="signin.php" <?= $script === 'signin.php' ? 'aria-current="page"' : '' ?>>Sign In</a>
             <a href="signup.php" <?= $script === 'signup.php' ? 'aria-current="page"' : '' ?>>Sign Up</a>
         </nav>
@@ -168,7 +170,7 @@ function page_footer(): void
         </main>
 
         <footer>
-            <p>Mugdad, Ali, Ahmed, Kumail</p>
+            <p>Mugdad, Ali, Ahmed, Kumail &middot; <a href="about.php">About this site</a></p>
         </footer>
     </div>
 
@@ -211,7 +213,7 @@ function page_footer(): void
 
     <footer>
         <hr>
-        <p>Mugdad, Ali, Ahmed, Kumail</p>
+        <p>Mugdad, Ali, Ahmed, Kumail &middot; <a href="about.php">About this site</a></p>
     </footer>
 </body>
 </html>

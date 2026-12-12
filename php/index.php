@@ -26,7 +26,7 @@ $user = current_user();
     <header>
         <h1>Project Management Site</h1>
         <nav>
-            <a href="#intro">About</a>
+            <a href="about.php">About</a>
             <?php if ($user !== null): ?>
                 <a href="home.php">Home</a>
                 <a href="crud.php">Tasks</a>
@@ -113,7 +113,7 @@ $user = current_user();
     </main>
 
     <footer>
-        <p><a href="mailto:mugdad02@tutamail.com">Contact us</a> &middot; Mugdad, Ali, Ahmed, Kumail</p>
+        <p><a href="mailto:mugdad02@tutamail.com">Contact us</a> &middot; <a href="about.php">About this site</a> &middot; Mugdad, Ali, Ahmed, Kumail</p>
     </footer>
 </body>
 </html>

@@ -57,6 +57,7 @@ theme.
 | `chat.php?team=…` | Team-only chat (`general`, `project-updates`) |
 | `profile.php`, `edit_profile.php` | Profile and stats |
 | `settings.php` | Theme and password change |
+| `about.php` | About the project, the four layers and the team |
 | `admin.php` | Basic-Auth read-only database viewer |
 | `layout.php`, `lib.php`, `db.php`, `config.php`, `mailer.php` | Shared shell, helpers, connection, config, mail |
 | `install.php`, `schema.sql` | Schema, migrations and seed admin |
