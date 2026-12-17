@@ -46,7 +46,7 @@ $user = current_user();
                 <p class="eyebrow">One place for the whole team</p>
                 <h2>Track your tasks and teams in one place.</h2>
                 <p>
-                    Create big tasks, split them into small <em>subtasks</em>,
+                    Create tasks, assign them to your team's members,
                     and see your progress at a glance.
                 </p>
 

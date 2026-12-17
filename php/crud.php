@@ -156,9 +156,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'create') {
             $stmt = $conn->prepare(
                 'INSERT INTO items
-                    (team_id, name, price, due_date, description, status, priority,
+                    (team_id, name, due_date, description, status, priority,
                      assignee, assignee_id, progress)
-                 VALUES (?, ?, 0.00, ?, ?, ?, ?, ?, ?, ?)'
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->bind_param(
                 'issssssii',
@@ -262,7 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('crud.php?team=' . $targetTeamId);
         }
 
-        $progress = $status === 'done' ? 100 : ($status === 'todo' ? 0 : 50);
+        $progress = $status === 'done' ? 100 : ($status === 'todo' ? 0 : max(1, min(99, (int) ($task['progress'] ?? 50))));
 
         $stmt = $conn->prepare('UPDATE items SET status = ?, progress = ? WHERE id = ?');
         $stmt->bind_param('sii', $status, $progress, $taskId);

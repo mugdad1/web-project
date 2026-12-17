@@ -40,14 +40,14 @@ $conn = db();
 $user = basic_auth_admin($conn);
 
 $users = $conn->query(
-    'SELECT id, first_name, last_name, email, major, role, created_at, password_hash
+    'SELECT id, first_name, last_name, email, major, role, created_at
      FROM users
      ORDER BY id'
 )->fetch_all(MYSQLI_ASSOC);
 
 $resets = $conn->query(
     "SELECT r.id, r.user_id, u.email,
-            r.token_hash, r.expires_at, r.used_at, r.created_at,
+            r.expires_at, r.used_at, r.created_at,
             CASE
                 WHEN r.used_at IS NOT NULL THEN 'used'
                 WHEN r.expires_at <= NOW() THEN 'expired'
@@ -59,7 +59,7 @@ $resets = $conn->query(
 )->fetch_all(MYSQLI_ASSOC);
 
 $tasks = $conn->query(
-    'SELECT i.id, i.team_id, t.name AS team_name, i.name, i.price, i.due_date,
+    'SELECT i.id, i.team_id, t.name AS team_name, i.name, i.due_date,
             i.description, i.status, i.priority, i.assignee, i.assignee_id, i.progress,
             i.created_at, i.updated_at
      FROM items i
@@ -135,12 +135,10 @@ page_header('Admin · all stored data', $user, false);
                 <th>Major</th>
                 <th>Role</th>
                 <th>Created</th>
-                <th>Password hash</th>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($users as $u): ?>
-                <?php $hashInfo = password_get_info($u['password_hash']); ?>
                 <tr>
                     <td><?= (int) $u['id'] ?></td>
                     <td><?= e($u['first_name'] . ' ' . $u['last_name']) ?></td>
@@ -148,12 +146,6 @@ page_header('Admin · all stored data', $user, false);
                     <td><?= $u['major'] === null ? '—' : e($u['major']) ?></td>
                     <td><span class="pill <?= e($u['role']) ?>"><?= e($u['role']) ?></span></td>
                     <td><?= e($u['created_at']) ?></td>
-                    <td>
-                        <details>
-                            <summary><?= e($hashInfo['algoName']) ?> hash</summary>
-                            <code class="hash"><?= e($u['password_hash']) ?></code>
-                        </details>
-                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -180,7 +172,6 @@ page_header('Admin · all stored data', $user, false);
                 <th>Requested</th>
                 <th>Expires</th>
                 <th>Used at</th>
-                <th>Token hash</th>
             </tr>
             </thead>
             <tbody>
@@ -192,12 +183,6 @@ page_header('Admin · all stored data', $user, false);
                     <td><?= e($r['created_at']) ?></td>
                     <td><?= e($r['expires_at']) ?></td>
                     <td><?= $r['used_at'] === null ? '—' : e($r['used_at']) ?></td>
-                    <td>
-                        <details>
-                            <summary>SHA-256</summary>
-                            <code class="hash"><?= e($r['token_hash']) ?></code>
-                        </details>
-                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

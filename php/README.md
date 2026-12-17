@@ -68,8 +68,10 @@ With Apache + PHP-FPM, point the document root at `web-project/php` and open
 
 For a quick local check without Apache:
 
+Run this from the folder that holds these files:
+
 ```bash
-php -S 127.0.0.1:8080 -t /home/mugdad/projects/web-project/php
+php -S 127.0.0.1:8080
 # → http://127.0.0.1:8080/
 ```
 
@@ -97,8 +99,9 @@ php -S 127.0.0.1:8080 -t /home/mugdad/projects/web-project/php
 
 1. Sign in, or go to `forgot.php`.
 2. Enter the account email.
-3. With no SMTP configured, the email is appended to `storage/mail.log`
-   and, because `debug` is on, the reset link is also shown on the page.
+3. With no SMTP configured, the email is appended to `storage/mail.log`.
+   For a local demo, start with `APP_DEBUG=1 php -S 127.0.0.1:8080` to also
+   show the reset link on the page.
 4. Open the link, choose a new password, then sign in.
 
 To send real mail, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_SECURE`
@@ -111,7 +114,7 @@ Example with Gmail: `smtp.gmail.com`, port `587`, `SMTP_USER` = the full
 Gmail address, and an App Password (Google Account → Security → 2-Step
 Verification → App passwords). The `From` address must be the same account.
 
-Then set `APP_DEBUG=0`.
+Keep `APP_DEBUG=0` (the default) on any shared server.
 
 ## 6. Admin data view
 
@@ -124,9 +127,8 @@ and `role = 'admin'` in the database. There is no hard-coded password.
 - **Password:** the admin account password
 
 The page is read-only and shows users, password-reset links, tasks, task notes,
-chat messages, teams and team members, including the stored hashes in
-collapsible rows. Because Basic Auth sends the credentials on every request,
-use it over HTTPS or a trusted network such as Tailscale.
+chat messages, teams and team members. Because Basic Auth sends the credentials
+on every request, use it over HTTPS or a trusted network.
 
 ## Files
 
@@ -135,7 +137,7 @@ use it over HTTPS or a trusted network such as Tailscale.
 - `lib.php` — escaping, POST helper, CSRF, sessions, `require_login()`
 - `layout.php` — shared HTML shell (sidebar/topbar design)
 - `index.php` — public landing page at `/`
-- `css/style.css` — the project stylesheet (snapshot of `../css/style.css`)
+- `css/style.css` — the project stylesheet
 - `css/app.css` — small additions for the PHP pages
 - `schema.sql` — users, password_resets, teams, team_members, tasks, notes, messages
 - `install.php` — create tables, upgrade older tables + seed
@@ -156,5 +158,6 @@ use it over HTTPS or a trusted network such as Tailscale.
   single-use.
 - A reset email is sent at most once per account every 5 minutes, so refreshing
   the form does not spam the mailbox.
-- `install.php` is safe to run again (it only seeds empty tables), but deleting
-  it after setup is cleaner.
+- `install.php` only runs from the command line (`php install.php`); a browser
+  request gets 403. It is safe to run again (it only seeds empty tables), but
+  deleting it after setup is cleaner.

@@ -64,7 +64,7 @@ page_header('My teams', $user);
                     <?php if ($isGlobalAdmin || (int) $team['created_by'] === (int) $user['id']): ?>
                         <form class="inline-form" method="post"
                               action="team.php?id=<?= (int) $team['id'] ?>"
-                              onsubmit="return confirm('Delete <?= e($team['name']) ?> for everyone? This cannot be undone.');">
+                              onsubmit="return confirm(<?= e(json_encode('Delete ' . $team['name'] . ' for everyone? This cannot be undone.')) ?>);">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="delete">
                             <button class="btn btn-small btn-danger" type="submit">Delete</button>
@@ -72,7 +72,7 @@ page_header('My teams', $user);
                     <?php else: ?>
                         <form class="inline-form" method="post"
                               action="team.php?id=<?= (int) $team['id'] ?>"
-                              onsubmit="return confirm('Leave <?= e($team['name']) ?>? The team admin will be emailed.');">
+                              onsubmit="return confirm(<?= e(json_encode('Leave ' . $team['name'] . '? The team admin will be emailed.')) ?>);">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="leave">
                             <button class="btn btn-small btn-secondary" type="submit">Leave</button>

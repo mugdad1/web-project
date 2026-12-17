@@ -114,12 +114,12 @@ $stmt = $conn->prepare(
      FROM messages m
      JOIN users u ON u.id = m.user_id
      WHERE m.team_id = ? AND m.channel = ?
-     ORDER BY m.created_at ASC, m.id ASC
+     ORDER BY m.created_at DESC, m.id DESC
      LIMIT 100'
 );
 $stmt->bind_param('is', $teamId, $channel);
 $stmt->execute();
-$messages = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$messages = array_reverse($stmt->get_result()->fetch_all(MYSQLI_ASSOC));
 
 $members = team_members($conn, $teamId);
 

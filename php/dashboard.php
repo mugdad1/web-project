@@ -66,7 +66,7 @@ if ($teamId === 0) {
     }
 
     $total = count($myTasks);
-    $overall = $total > 0 ? (int) round($progressSum / $total) : 0;
+    $overall = $total > 0 ? (int) round($counts['done'] / $total * 100) : 0;
     $doneDeg = $total > 0 ? (int) round($counts['done'] / $total * 360) : 0;
     $progressDeg = $total > 0 ? (int) round($counts['progress'] / $total * 360) : 0;
     $pie = $total > 0

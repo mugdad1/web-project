@@ -50,7 +50,6 @@ CREATE TABLE IF NOT EXISTS items (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     team_id INT UNSIGNED DEFAULT NULL,
     name VARCHAR(120) NOT NULL,
-    price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     due_date DATE DEFAULT NULL,
     description TEXT,
     status ENUM('todo', 'progress', 'done') NOT NULL DEFAULT 'todo',

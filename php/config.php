@@ -20,12 +20,16 @@ return [
     ],
 
     // Used to build the reset link that is emailed.
-    'app_url' => rtrim($env('APP_URL', 'http://127.0.0.1:8080/php'), '/'),
+    'app_url' => rtrim($env(
+        'APP_URL',
+        ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http')
+            . '://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1:8080')
+    ), '/'),
 
     // For local development: also reveal the reset link on the page and
     // append every outgoing mail to storage/mail.log. Turn this off when the
     // SMTP settings below are real.
-    'debug' => $env('APP_DEBUG', '1') === '1',
+    'debug' => $env('APP_DEBUG', '0') === '1',
 
     'mail' => [
         'from' => $env('MAIL_FROM', 'no-reply@example.com'),

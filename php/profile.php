@@ -36,7 +36,7 @@ foreach ($myTasks as $task) {
     }
 }
 
-$completion = $assigned > 0 ? (int) round($progressSum / $assigned) : 0;
+$completion = $assigned > 0 ? (int) round($done / $assigned * 100) : 0;
 $initial = strtoupper(substr((string) $user['first_name'], 0, 1));
 $teams = user_teams($conn, $userId);
 
@@ -50,7 +50,7 @@ page_header('My Profile', $user);
             <h2 id="profile-name-heading"><?= e(user_full_name($user)) ?></h2>
             <p>
                 <span class="status <?= $user['role'] === 'admin' ? 'done' : 'todo' ?>"><?= e($user['role']) ?></span>
-                &middot; <?= e((string) ($user['major'] ?? 'No major')) ?>
+                &middot; <?= e($user['major'] === null || $user['major'] === '' ? 'No major' : major_label($user['major'])) ?>
             </p>
             <p><strong>Email:</strong> <?= e($user['email']) ?></p>
         </div>
@@ -80,7 +80,7 @@ page_header('My Profile', $user);
             <tbody>
                 <tr><th scope="row">Name</th><td><?= e(user_full_name($user)) ?></td></tr>
                 <tr><th scope="row">Email</th><td><?= e($user['email']) ?></td></tr>
-                <tr><th scope="row">Major</th><td><?= e((string) ($user['major'] ?? '—')) ?></td></tr>
+                <tr><th scope="row">Major</th><td><?= e($user['major'] === null || $user['major'] === '' ? '—' : major_label($user['major'])) ?></td></tr>
                 <tr><th scope="row">Role</th><td><?= e($user['role']) ?></td></tr>
             </tbody>
         </table>

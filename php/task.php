@@ -18,7 +18,7 @@ $userId = (int) $user['id'];
 $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 
 $stmt = $conn->prepare(
-    'SELECT i.id, i.team_id, i.name, i.price, i.due_date, i.description, i.status,
+    'SELECT i.id, i.team_id, i.name, i.due_date, i.description, i.status,
             i.priority, i.assignee, i.assignee_id, i.progress, i.created_at, i.updated_at,
             t.name AS team_name
      FROM items i
@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $status = post('status');
 
         if (in_array($status, ['todo', 'progress', 'done'], true)) {
-            $progress = $status === 'done' ? 100 : ($status === 'todo' ? 0 : 50);
+            $progress = $status === 'done' ? 100 : ($status === 'todo' ? 0 : max(1, min(99, (int) ($task['progress'] ?? 50))));
 
             $stmt = $conn->prepare('UPDATE items SET status = ?, progress = ? WHERE id = ?');
             $stmt->bind_param('sii', $status, $progress, $id);
@@ -140,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 /* Re-read after POST redirect never reaches here, but refresh values. */
 $stmt = $conn->prepare(
-    'SELECT i.id, i.team_id, i.name, i.price, i.due_date, i.description, i.status,
+    'SELECT i.id, i.team_id, i.name, i.due_date, i.description, i.status,
             i.priority, i.assignee, i.assignee_id, i.progress, i.created_at, i.updated_at,
             t.name AS team_name
      FROM items i

@@ -132,6 +132,18 @@ function task_priority_label(string $priority): string
     return ucfirst($priority);
 }
 
+/** Human-readable major label from the stored code. */
+function major_label(?string $major): string
+{
+    return match ((string) $major) {
+        'cs' => 'Computer Science',
+        'cn' => 'Computer Networks',
+        'cis' => 'Computer Information Systems',
+        'ce' => 'Computer Engineering',
+        default => (string) ($major ?? ''),
+    };
+}
+
 /** Percentage to show for a task (done = 100, todo = 0). */
 function task_progress(array $task): int
 {
@@ -334,7 +346,7 @@ function team_admin_emails(mysqli $conn, int $teamId): array
     return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
-/** True when the user may see a task (site admin, or member of its team). */
+/** True when the user may see a task: assignee, team admin, or site admin. */
 function can_view_task(mysqli $conn, array $task, array $user): bool
 {
     if (($user['role'] ?? '') === 'admin') {
@@ -342,8 +354,14 @@ function can_view_task(mysqli $conn, array $task, array $user): bool
     }
 
     $teamId = (int) ($task['team_id'] ?? 0);
+    if ($teamId <= 0) {
+        return false;
+    }
+    if ((int) ($task['assignee_id'] ?? 0) === (int) ($user['id'] ?? 0)) {
+        return true;
+    }
 
-    return $teamId > 0 && team_role($conn, $teamId, (int) $user['id']) !== null;
+    return can_manage_team($conn, $teamId, $user);
 }
 
 /** True when the user may create, edit or delete a task in this team. */

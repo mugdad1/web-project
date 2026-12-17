@@ -7,6 +7,11 @@ declare(strict_types=1);
  * Then delete this file, or leave it — it only inserts when the tables are empty.
  */
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("Run install.php from the command line: php install.php\n");
+}
+
 require __DIR__ . '/db.php';
 
 $conn = db();
@@ -175,8 +180,8 @@ if ($items === 0) {
 
     $stmt = $conn->prepare(
         'INSERT INTO items
-            (name, price, due_date, description, status, priority, assignee, progress)
-         VALUES (?, 0.00, ?, ?, ?, ?, ?, ?)'
+            (name, due_date, description, status, priority, assignee, progress)
+         VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
 
     foreach ($seed as [$name, $due, $description, $status, $priority, $assignee, $progress]) {

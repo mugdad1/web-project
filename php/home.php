@@ -59,7 +59,7 @@ foreach ($myTasks as $task) {
 }
 
 $total = count($myTasks);
-$overall = $total > 0 ? (int) round($progressSum / $total) : 0;
+$overall = $total > 0 ? (int) round($counts['done'] / $total * 100) : 0;
 
 page_header('Home', $user);
 ?>
@@ -158,7 +158,7 @@ page_header('Home', $user);
                 </div>
                 <span class="progress-value"><?= $overall ?>%</span>
             </div>
-            <p class="muted">Average progress across your assigned tasks.</p>
+            <p class="muted">Assigned tasks marked complete.</p>
         </section>
 
         <section class="card" aria-labelledby="quick-heading">
