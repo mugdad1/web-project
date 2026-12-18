@@ -42,6 +42,21 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
         $firstName = (string) ($user['first_name'] ?? '');
         $fullName = trim($firstName . ' ' . (string) ($user['last_name'] ?? ''));
         $initial = $firstName !== '' ? strtoupper(mb_substr($firstName, 0, 1)) : 'U';
+
+        $unreadNotifications = 0;
+        if (!empty($user['id']) && function_exists('db')) {
+            try {
+                $notifyStmt = db()->prepare(
+                    'SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND is_read = 0'
+                );
+                $notifyUser = (int) $user['id'];
+                $notifyStmt->bind_param('i', $notifyUser);
+                $notifyStmt->execute();
+                $unreadNotifications = (int) ($notifyStmt->get_result()->fetch_assoc()['c'] ?? 0);
+            } catch (Throwable $e) {
+                $unreadNotifications = 0;
+            }
+        }
         ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -69,6 +84,12 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
 
         <nav class="side-nav" aria-label="Main">
             <a href="home.php" <?= $script === 'home.php' ? 'aria-current="page"' : '' ?>>Home</a>
+            <a href="notifications.php" <?= $script === 'notifications.php' ? 'aria-current="page"' : '' ?>>
+                Notifications
+                <?php if ($unreadNotifications > 0): ?>
+                    <span class="nav-count" aria-label="<?= $unreadNotifications ?> unread"><?= $unreadNotifications ?></span>
+                <?php endif; ?>
+            </a>
             <a href="teams.php" <?= in_array($script, ['teams.php', 'team.php', 'new_team.php'], true) ? 'aria-current="page"' : '' ?>>Teams</a>
             <a href="crud.php" <?= in_array($script, ['crud.php', 'task.php', 'new_task.php'], true) ? 'aria-current="page"' : '' ?>>Tasks</a>
             <a href="chat.php" <?= $script === 'chat.php' ? 'aria-current="page"' : '' ?>>Chat</a>
@@ -112,6 +133,9 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
                             <?= e($fullName) ?><br><?= e((string) ($user['email'] ?? '')) ?>
                         </span>
                         <a href="home.php" role="menuitem">Home</a>
+                        <a href="notifications.php" role="menuitem">
+                            Notifications<?php if ($unreadNotifications > 0): ?> (<?= $unreadNotifications ?>)<?php endif; ?>
+                        </a>
                         <a href="teams.php" role="menuitem">My teams</a>
                         <a href="crud.php" role="menuitem">My tasks</a>
                         <a href="chat.php" role="menuitem">Team chat</a>

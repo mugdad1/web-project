@@ -62,12 +62,10 @@ if ($teamIds === []) {
 
 $counts = ['todo' => 0, 'progress' => 0, 'done' => 0];
 $overdue = 0;
-$progressSum = 0;
 
 foreach ($myTasks as $task) {
     $status = (string) ($task['status'] ?? 'todo');
     $counts[$status] = ($counts[$status] ?? 0) + 1;
-    $progressSum += task_progress($task);
 
     if ($status !== 'done' && !empty($task['due_date'])) {
         $days = (int) (new DateTimeImmutable('today'))
@@ -194,13 +192,16 @@ page_header('Home', $user);
                     Notifications
                     <?php if ($unread > 0): ?><span class="tag"><?= $unread ?> new</span><?php endif; ?>
                 </h3>
-                <?php if ($unread > 0): ?>
-                    <form method="post" action="home.php">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action" value="notifications_read_all">
-                        <button class="linklike" type="submit">Mark all read</button>
-                    </form>
-                <?php endif; ?>
+                <div class="row">
+                    <a href="notifications.php">View all &rarr;</a>
+                    <?php if ($unread > 0): ?>
+                        <form method="post" action="home.php">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="action" value="notifications_read_all">
+                            <button class="linklike" type="submit">Mark all read</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
             </div>
 
             <?php if ($notifications === []): ?>

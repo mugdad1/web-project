@@ -289,7 +289,8 @@
             var columns = table.querySelectorAll('thead th').length || 1;
 
             $$('tr', body).forEach(function (row) {
-                var matches = query === '' || row.textContent.toLowerCase().indexOf(query) !== -1;
+                var haystack = (row.getAttribute('data-search') || '').toLowerCase();
+                var matches = query === '' || haystack.indexOf(query) !== -1;
                 row.hidden = !matches;
                 if (matches) {
                     visible++;

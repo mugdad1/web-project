@@ -81,7 +81,7 @@
     color: var(--text);
 }
 
-/* read-only admin pills */
+/* admin status pills */
 .pill {
     display: inline-flex;
     align-items: center;
@@ -319,6 +319,40 @@ textarea[aria-invalid="true"] {
 
 .progress-fill {
     transition: width .45s ease;
+}
+
+/* inline text button (e.g. Mark all read) */
+.linklike {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent-dark);
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.linklike:hover {
+    text-decoration: underline;
+}
+
+/* unread notification badge in the sidebar and account menu */
+.nav-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    margin-left: auto;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #7c2d12;
+    font-size: .7rem;
+    font-weight: 800;
+    line-height: 1.5;
 }
 
 /* home notifications */

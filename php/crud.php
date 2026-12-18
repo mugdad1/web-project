@@ -449,20 +449,6 @@ if ($teamId > 0) {
     }
 }
 
-$q = trim((string) ($_GET['q'] ?? ''));
-
-if ($q !== '') {
-    $tasks = array_values(array_filter(
-        $tasks,
-        static function (array $task) use ($q): bool {
-            $haystack = ($task['name'] ?? '') . ' ' . ($task['description'] ?? '')
-                . ' ' . ($task['assignee'] ?? '') . ' ' . ($task['team_name'] ?? '');
-
-            return stripos($haystack, $q) !== false;
-        }
-    ));
-}
-
 $counts = ['todo' => 0, 'progress' => 0, 'done' => 0];
 $overdue = 0;
 
@@ -479,6 +465,21 @@ foreach ($tasks as $task) {
             $overdue++;
         }
     }
+}
+
+$allTaskCount = count($tasks);
+$q = trim((string) ($_GET['q'] ?? ''));
+
+if ($q !== '') {
+    $tasks = array_values(array_filter(
+        $tasks,
+        static function (array $task) use ($q): bool {
+            $haystack = ($task['name'] ?? '') . ' ' . ($task['description'] ?? '')
+                . ' ' . ($task['assignee'] ?? '') . ' ' . ($task['team_name'] ?? '');
+
+            return mb_stripos($haystack, $q, 0, 'UTF-8') !== false;
+        }
+    ));
 }
 
 $pageTitle = $team !== null ? 'Tasks · ' . $team['name'] : 'My tasks';
@@ -533,7 +534,7 @@ $selectedAssignee = $editing !== null
 <?php endif; ?>
 
 <ul class="stats">
-    <li>Total tasks <strong><?= count($tasks) ?></strong></li>
+    <li>Total tasks <strong><?= $allTaskCount ?></strong></li>
     <li>In progress <strong><?= $counts['progress'] ?></strong></li>
     <li>Complete <strong><?= $counts['done'] ?></strong></li>
     <li>Overdue <strong><?= $overdue ?></strong></li>
@@ -543,7 +544,9 @@ $selectedAssignee = $editing !== null
     <div class="home-col">
         <section class="card" aria-labelledby="task-list-heading">
             <div class="card-head">
-                <h3 id="task-list-heading">Task list (<?= count($tasks) ?>)</h3>
+                <h3 id="task-list-heading">
+                    Task list (<?= $allTaskCount ?><?php if ($q !== ''): ?>, <?= count($tasks) ?> matching<?php endif; ?>)
+                </h3>
                 <?php if ($team !== null && $canManage): ?>
                     <a href="crud.php?team=<?= $teamId ?>#add">Add a task &rarr;</a>
                 <?php endif; ?>
@@ -602,8 +605,15 @@ $selectedAssignee = $editing !== null
                                 $isMine = (int) ($task['assignee_id'] ?? 0) === $userId;
                                 $taskCanManage = $canManage;
                                 $rowTeamId = (int) ($task['team_id'] ?? $teamId);
+                                $searchText = mb_strtolower(
+                                    (string) (($task['name'] ?? '') . ' '
+                                        . ($task['description'] ?? '') . ' '
+                                        . ($task['assignee'] ?? '') . ' '
+                                        . ($task['team_name'] ?? '')),
+                                    'UTF-8'
+                                );
                                 ?>
-                                <tr>
+                                <tr data-search="<?= e($searchText) ?>">
                                     <td>
                                         <a href="task.php?id=<?= (int) $task['id'] ?>">
                                             <strong><?= e($task['name']) ?></strong>

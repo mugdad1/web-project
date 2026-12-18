@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Read-only admin overview of everything stored in the database.
+ * Admin overview and user management for the stored data.
  *
  * The page is protected with HTTP Basic Authentication: open the URL and the
  * browser asks for a username and password. The credentials are checked
@@ -38,6 +38,87 @@ if (!isset($_SERVER['PHP_AUTH_USER'])) {
 
 $conn = db();
 $user = basic_auth_admin($conn);
+$adminId = (int) $user['id'];
+
+/* ---------- admin actions (POST + CSRF + redirect) ---------- */
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    check_csrf();
+    $action = post('action');
+    $targetId = (int) post('user_id');
+
+    if ($action === 'set_role' && $targetId > 0) {
+        $role = post('role');
+
+        $stmt = $conn->prepare('SELECT id, email, role FROM users WHERE id = ? LIMIT 1');
+        $stmt->bind_param('i', $targetId);
+        $stmt->execute();
+        $target = $stmt->get_result()->fetch_assoc();
+
+        $stmt = $conn->prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'admin'");
+        $stmt->execute();
+        $adminCount = (int) ($stmt->get_result()->fetch_assoc()['c'] ?? 0);
+
+        if (!in_array($role, ['admin', 'member'], true)) {
+            flash('Choose a valid role.', 'error');
+        } elseif (!$target) {
+            flash('That user no longer exists.', 'error');
+        } elseif ($targetId === $adminId) {
+            flash('You cannot change your own admin role.', 'error');
+        } elseif ($target['role'] === 'admin' && $role === 'member' && $adminCount <= 1) {
+            flash('Keep at least one site admin.', 'error');
+        } else {
+            $stmt = $conn->prepare('UPDATE users SET role = ? WHERE id = ?');
+            $stmt->bind_param('si', $role, $targetId);
+            $stmt->execute();
+            flash('Role updated for ' . $target['email'] . '.');
+        }
+    } elseif ($action === 'delete_user' && $targetId > 0) {
+        $stmt = $conn->prepare('SELECT id, email, role FROM users WHERE id = ? LIMIT 1');
+        $stmt->bind_param('i', $targetId);
+        $stmt->execute();
+        $target = $stmt->get_result()->fetch_assoc();
+
+        $stmt = $conn->prepare("SELECT COUNT(*) AS c FROM users WHERE role = 'admin'");
+        $stmt->execute();
+        $adminCount = (int) ($stmt->get_result()->fetch_assoc()['c'] ?? 0);
+
+        if (!$target) {
+            flash('That user no longer exists.', 'error');
+        } elseif ($targetId === $adminId) {
+            flash('You cannot delete your own account here.', 'error');
+        } elseif ($target['role'] === 'admin' && $adminCount <= 1) {
+            flash('Keep at least one site admin.', 'error');
+        } else {
+            $conn->begin_transaction();
+
+            try {
+                // Foreign keys remove the user's teams/memberships/notes/etc.
+                // Also clear the readable assignee snapshot on their tasks.
+                $stmt = $conn->prepare(
+                    'UPDATE items SET assignee = NULL WHERE assignee_id = ?'
+                );
+                $stmt->bind_param('i', $targetId);
+                $stmt->execute();
+
+                $stmt = $conn->prepare('DELETE FROM users WHERE id = ?');
+                $stmt->bind_param('i', $targetId);
+                $stmt->execute();
+
+                $conn->commit();
+                flash('User deleted: ' . $target['email'] . '.');
+            } catch (Throwable $e) {
+                $conn->rollback();
+                error_log('Admin delete user failed: ' . $e->getMessage());
+                flash('Could not delete that user. Please try again.', 'error');
+            }
+        }
+    } else {
+        flash('Unknown admin action.', 'error');
+    }
+
+    redirect('admin.php#users');
+}
 
 $users = $conn->query(
     'SELECT id, first_name, last_name, email, major, role, created_at
@@ -114,8 +195,9 @@ page_header('Admin · all stored data', $user, false);
 ?>
 
 <p class="muted">
-    Read-only view of the <code>web_project</code> database. Everything below
-    comes straight from MariaDB with <code>SELECT</code> + <code>fetch_all()</code>.
+    Admin view of the <code>web_project</code> database. All data comes straight
+    from MariaDB with <code>SELECT</code> + <code>fetch_all()</code>; site admins
+    can also change user roles and delete users below.
 </p>
 
 <div class="stats">
@@ -143,17 +225,44 @@ page_header('Admin · all stored data', $user, false);
                 <th>Major</th>
                 <th>Role</th>
                 <th>Created</th>
+                <th>Manage</th>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($users as $u): ?>
+                <?php $isSelf = (int) $u['id'] === $adminId; ?>
                 <tr>
                     <td><?= (int) $u['id'] ?></td>
-                    <td><?= e($u['first_name'] . ' ' . $u['last_name']) ?></td>
+                    <td><?= e($u['first_name'] . ' ' . $u['last_name']) ?><?= $isSelf ? ' <span class="tag">you</span>' : '' ?></td>
                     <td><?= e($u['email']) ?></td>
                     <td><?= $u['major'] === null || $u['major'] === '' ? '—' : e(major_label($u['major'])) ?></td>
                     <td><span class="pill <?= e($u['role']) ?>"><?= e($u['role']) ?></span></td>
                     <td><?= e($u['created_at']) ?></td>
+                    <td>
+                        <?php if ($isSelf): ?>
+                            <span class="muted">current admin</span>
+                        <?php else: ?>
+                            <?php $nextRole = $u['role'] === 'admin' ? 'member' : 'admin'; ?>
+                            <div class="row">
+                                <form class="inline-form" method="post" action="admin.php#users">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="set_role">
+                                    <input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>">
+                                    <input type="hidden" name="role" value="<?= e($nextRole) ?>">
+                                    <button class="btn btn-small btn-secondary" type="submit">
+                                        Make <?= e($nextRole) ?>
+                                    </button>
+                                </form>
+                                <form class="inline-form" method="post" action="admin.php#users"
+                                      data-confirm="<?= e('Delete ' . $u['email'] . '? Their teams will also be deleted.') ?>">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="delete_user">
+                                    <input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>">
+                                    <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        <?php endif; ?>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -161,7 +270,9 @@ page_header('Admin · all stored data', $user, false);
     </div>
     <p class="muted">
         Passwords are one-way <code>password_hash()</code> values — they cannot
-        be turned back into the original password.
+        be turned back into the original password. Deleting a user removes their
+        owned teams, memberships, messages and notifications; tasks they were
+        assigned to become unassigned.
     </p>
 <?php endif; ?>
 

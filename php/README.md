@@ -36,8 +36,8 @@ The site works like a small ClickUp:
 - **Leaving is allowed.** A member can leave from the team page; the team
   admins get an email saying who left.
 - **Adding someone emails them** so they know which team they were added to.
-- The site-wide `admin` role is only for `admin.php` (the read-only database
-  viewer). Team power comes from `team_members.role`.
+- The site-wide `admin` role is only for `admin.php` (the database viewer and
+  user-management panel). Team power comes from `team_members.role`.
 
 ## 1. Database
 
@@ -84,7 +84,8 @@ php -S 127.0.0.1:8080
 | Page | What it does |
 |---|---|
 | `index.php` | Public landing page |
-| `home.php` | Signed-in home: notifications, my tasks across teams, my progress, my teams |
+| `home.php` | Signed-in home: latest notifications, my tasks across teams, my progress, my teams |
+| `notifications.php` | All notifications for the signed-in user, with mark-read controls |
 | `notification.php` | Marks a notification read and opens its link |
 | `teams.php` | My teams hub; create or open a team |
 | `team.php?id=…` | Team members, roles, add/remove, leave, delete |
@@ -98,7 +99,7 @@ php -S 127.0.0.1:8080
 | `about.php` | About page (public): what the site does, who built it, the stack |
 | `new_team.php` | Create a team (optionally add one member) |
 | `new_task.php` | Redirects to the team task board |
-| `admin.php` | Basic-Auth read-only database viewer |
+| `admin.php` | Basic-Auth database viewer, role changes and user deletion |
 
 ## 5. Reset password
 
@@ -121,7 +122,7 @@ Verification → App passwords). The `From` address must be the same account.
 
 Keep `APP_DEBUG=0` (the default) on any shared server.
 
-## 6. Admin data view
+## 6. Admin panel
 
 Open `admin.php`. The browser asks for a username and password (HTTP Basic
 Auth), checked with `header('WWW-Authenticate: Basic ...')`,
@@ -131,9 +132,13 @@ and `role = 'admin'` in the database. There is no hard-coded password.
 - **Username:** the admin account email
 - **Password:** the admin account password
 
-The page is read-only and shows users, password-reset status, tasks, task notes,
-chat messages, notifications, teams and team members. Because Basic Auth sends
-the credentials on every request, use it over HTTPS or a trusted network.
+The page shows users, password-reset status, tasks, task notes, chat messages,
+notifications, teams and team members. Site admins can also change another
+user's role (promote/demote) and delete users. The current admin cannot demote
+or delete themselves, and the last remaining admin is protected. Deleting a
+user removes their owned teams and memberships, deletes their notes, messages
+and notifications, and clears them from assigned tasks. Because Basic Auth
+sends the credentials on every request, use it over HTTPS or a trusted network.
 
 ## Files
 
@@ -152,7 +157,7 @@ the credentials on every request, use it over HTTPS or a trusted network.
 - `teams.php`, `team.php`, `new_team.php` — teams, members, leave + email
 - `chat.php` — team-only chat
 - `profile.php`, `edit_profile.php`, `settings.php`, `new_team.php` — account pages
-- `admin.php` — Basic-Auth protected, read-only dump of every table
+- `admin.php` — Basic-Auth protected table dump + user role/delete controls
 - `signup.php`, `signin.php`, `signout.php` — accounts
 - `forgot.php`, `reset.php`, `mailer.php` — password reset
 - `storage/mail.log` — local mail catch (created on first send)

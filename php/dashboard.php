@@ -47,12 +47,10 @@ if ($teamId === 0) {
 
     $counts = ['todo' => 0, 'progress' => 0, 'done' => 0];
     $overdue = 0;
-    $progressSum = 0;
 
     foreach ($myTasks as $task) {
         $status = (string) ($task['status'] ?? 'todo');
         $counts[$status] = ($counts[$status] ?? 0) + 1;
-        $progressSum += task_progress($task);
 
         if ($status !== 'done' && !empty($task['due_date'])) {
             $days = (int) (new DateTimeImmutable('today'))
@@ -229,6 +227,7 @@ if ($access === null) {
 
 $team = $access['team'];
 $canManage = $access['can_manage'];
+$completionTitle = $canManage ? 'Project completion' : 'Your completion';
 
 if ($canManage) {
     $stmt = $conn->prepare(
@@ -269,27 +268,32 @@ $pie = $total > 0
         . 'var(--border) ' . ($doneDeg + $progressDeg) . 'deg 360deg)'
     : 'conic-gradient(var(--border) 0deg 360deg)';
 
-$stmt = $conn->prepare(
-    'SELECT u.id, u.first_name, u.last_name, tm.role,
-            COUNT(i.id) AS assigned,
-            COALESCE(SUM(i.status = "done"), 0) AS done
-     FROM team_members tm
-     JOIN users u ON u.id = tm.user_id
-     LEFT JOIN items i ON i.team_id = tm.team_id AND i.assignee_id = tm.user_id
-     WHERE tm.team_id = ?
-     GROUP BY u.id, u.first_name, u.last_name, tm.role
-     ORDER BY u.first_name, u.last_name'
-);
-$stmt->bind_param('i', $teamId);
-$stmt->execute();
-$memberStats = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$memberStats = [];
+$unassignedCount = 0;
 
-$stmt = $conn->prepare(
-    'SELECT COUNT(*) AS c FROM items WHERE team_id = ? AND assignee_id IS NULL'
-);
-$stmt->bind_param('i', $teamId);
-$stmt->execute();
-$unassignedCount = (int) ($stmt->get_result()->fetch_assoc()['c'] ?? 0);
+if ($canManage) {
+    $stmt = $conn->prepare(
+        'SELECT u.id, u.first_name, u.last_name, tm.role,
+                COUNT(i.id) AS assigned,
+                COALESCE(SUM(i.status = \'done\'), 0) AS done
+         FROM team_members tm
+         JOIN users u ON u.id = tm.user_id
+         LEFT JOIN items i ON i.team_id = tm.team_id AND i.assignee_id = tm.user_id
+         WHERE tm.team_id = ?
+         GROUP BY u.id, u.first_name, u.last_name, tm.role
+         ORDER BY u.first_name, u.last_name'
+    );
+    $stmt->bind_param('i', $teamId);
+    $stmt->execute();
+    $memberStats = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+    $stmt = $conn->prepare(
+        'SELECT COUNT(*) AS c FROM items WHERE team_id = ? AND assignee_id IS NULL'
+    );
+    $stmt->bind_param('i', $teamId);
+    $stmt->execute();
+    $unassignedCount = (int) ($stmt->get_result()->fetch_assoc()['c'] ?? 0);
+}
 
 page_header('Dashboard · ' . $team['name'], $user);
 ?>
@@ -321,12 +325,14 @@ page_header('Dashboard · ' . $team['name'], $user);
 
 <section class="chart-card" aria-labelledby="completion-heading">
     <div class="card-head">
-        <h3 id="completion-heading">Project completion</h3>
-        <a href="crud.php?team=<?= $teamId ?>">Manage tasks &rarr;</a>
+        <h3 id="completion-heading"><?= e($completionTitle) ?></h3>
+        <a href="crud.php?team=<?= $teamId ?>">
+            <?= $canManage ? 'Manage tasks' : 'Open tasks' ?> &rarr;
+        </a>
     </div>
     <div class="pie-wrap">
         <div class="pie" id="project-pie" role="img"
-             aria-label="Team completion: <?= $percent ?> percent"
+             aria-label="<?= e($completionTitle . ': ' . $percent . ' percent') ?>"
              style="background: <?= e($pie) ?>">
             <span class="pie-center"><strong><?= $percent ?>%</strong><small>complete</small></span>
         </div>
@@ -336,8 +342,12 @@ page_header('Dashboard · ' . $team['name'], $user);
             <li><span class="legend-dot todo"></span>To do <strong><?= $counts['todo'] ?></strong></li>
         </ul>
     </div>
+    <p class="muted" style="margin-top:10px">
+        Completion = tasks marked done &divide; all tasks shown.
+    </p>
 </section>
 
+<?php if ($canManage): ?>
 <section class="card" aria-labelledby="member-completion-heading" style="margin-bottom:18px">
     <div class="card-head">
         <h3 id="member-completion-heading">Completion by member</h3>
@@ -392,6 +402,7 @@ page_header('Dashboard · ' . $team['name'], $user);
         <?php endif; ?>
     <?php endif; ?>
 </section>
+<?php endif; ?>
 
 <section aria-labelledby="dash-tasks-heading">
     <div class="card-head">

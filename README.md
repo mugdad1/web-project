@@ -25,8 +25,10 @@ Seeded admin account (fresh install only — change before deploying):
 
 - **Accounts** — sign up, sign in/out, profile, settings (light/dark, password),
   password reset by email.
-- **Notifications** — home page shows in-app updates for team invites, task
-  assignments, status/progress changes and notes, with read/unread controls.
+- **Notifications** — home page shows the latest in-app updates for team
+  invites, task assignments, status/progress changes and notes; the
+  Notifications page lists them all, with read/unread controls and an unread
+  badge in the sidebar.
 - **Teams** — anyone can create a team and becomes its owner; the owner
   manages roles and can delete the team; a team admin manages members and
   tasks; members see only their own tasks.
@@ -38,7 +40,7 @@ Seeded admin account (fresh install only — change before deploying):
 - **JavaScript** — shared `php/js/app.js`: theme, avatar menu, live chat
   refresh, client-side form validation, confirm prompts, instant task search
   and progress-bar animation.
-- **Admin view** — `admin.php` is a read-only database overview behind HTTP
-  Basic Auth (site-admin account only).
+- **Admin panel** — `admin.php` is a Basic-Auth database overview (site-admin
+  account only) where admins can change user roles and delete users.
 
 Full page list, setup and notes: [`php/README.md`](php/README.md).

@@ -26,11 +26,9 @@ $myTasks = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $assigned = count($myTasks);
 $done = 0;
 $progress = 0;
-$progressSum = 0;
 
 foreach ($myTasks as $task) {
     $status = (string) $task['status'];
-    $progressSum += task_progress($task);
 
     if ($status === 'done') {
         $done++;

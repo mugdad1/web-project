@@ -34,7 +34,8 @@ No framework, no Composer package is required.
 | `index.php` | Public landing page at `/` |
 | `signup.php` / `signin.php` / `signout.php` | Accounts and sessions |
 | `forgot.php` / `reset.php` | Password reset by email |
-| `home.php` | Signed-in home: notifications, my tasks, my teams, my progress |
+| `home.php` | Signed-in home: latest notifications, my tasks, my teams, my progress |
+| `notifications.php` | All notifications for the current user + mark-read controls |
 | `notification.php` | Marks one notification read and opens its link |
 | `teams.php` | My teams hub; create, open, delete (owner) or leave |
 | `new_team.php` | Create a team, optionally add one member |
@@ -47,7 +48,7 @@ No framework, no Composer package is required.
 | `chat.php?team=…` | Team-only chat (`general`, `project-updates`) |
 | `profile.php` / `edit_profile.php` | Profile, stats, editing |
 | `settings.php` | Theme and password change |
-| `admin.php` | Basic-Auth read-only database viewer |
+| `admin.php` | Basic-Auth database viewer, user roles and deletion |
 | `new_task.php` | Redirects to the team task board |
 | `layout.php` | Shared page shell (sidebar, topbar, footer) |
 | `lib.php` | Helpers: escaping, POST, CSRF, sessions, permissions |
@@ -247,8 +248,11 @@ header('WWW-Authenticate: Basic realm="..."');
 // against users.role = 'admin' with password_verify()
 ```
 
-There is no hard-coded password. The page is **read-only** and shows users,
-reset status, tasks, notes, messages, notifications, teams and members.
+There is no hard-coded password. The page shows users, reset status, tasks,
+notes, messages, notifications, teams and members. Site admins can also change
+another user's role and delete users (never their own account or the last
+admin). Deleting a user cascades their teams, memberships, notes, messages and
+notifications, and clears them from assigned tasks.
 
 Basic Auth sends the password on every request, so use HTTPS or a trusted
 network (Tailscale) in real use.
@@ -283,14 +287,17 @@ renamed from `m4` and the Apache virtual host was updated to match.
 - Every signed-in page returns **200**; private pages redirect (**302**) when
   signed out.
 - `admin.php` returns **401** without credentials and **200** with an admin.
+- Admin role changes and user deletion require POST + CSRF; self-demotion,
+  self-deletion and removing the last admin are rejected.
 - Zero PHP warnings/fatals in the PHP-FPM log.
 - Member isolation: only own tasks, own count, no assign/priority/role/delete;
   direct POSTs rejected.
 - Non-owner admin: can manage tasks/members but cannot change roles or delete.
 - Owner / site admin: full control.
 - Emails: add-member and leave notifications delivered.
-- In-app notifications appear on Home for team invites, assignments, status
-  changes and notes; mark read and mark all read work.
+- In-app notifications appear on Home and on `notifications.php` for team
+  invites, assignments, status changes and notes; mark read, mark all read and
+  click-through work, and the sidebar shows the unread count.
 - Team dashboard shows completion by member alongside project completion.
 - Light and dark themes on desktop and phone width.
 
