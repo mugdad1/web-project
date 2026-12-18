@@ -1,37 +1,90 @@
 # web-project — project management workspace
 
 A ClickUp-style team workspace built for the Web Programming course:
-accounts, teams with roles, tasks with priority / progress / notes,
-per-team chat and a dashboard with completion statistics.
+accounts, teams with roles, tasks with priority / progress / notes, per-team
+chat, notifications, and a dashboard with completion statistics.
 
 The application is in **`php/`** — PHP 8 + MariaDB, no framework, no bundler,
 no Composer dependency.
 
-## Run it
+**Live site:** <http://100.92.132.38:8080/>
+
+## Run locally
+
+### Windows, macOS or Linux — Docker (easiest)
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and
+run this from the project folder:
 
 ```bash
-cd php
-php install.php                 # creates the tables and seeds an admin
-php -S 127.0.0.1:8080           # → http://127.0.0.1:8080/
+docker compose up --build
 ```
 
-The database is `web_project` on MariaDB/MySQL (`DB_HOST`, `DB_PORT`,
-`DB_NAME`, `DB_USER`, `DB_PASS` override the defaults in `php/config.php`).
+Open <http://localhost:8080/>. The first start automatically creates the
+MariaDB database, imports the schema, seeds the admin account and sample
+tasks, then serves the site. Nothing else to install.
 
-Seeded admin account (fresh install only — change before deploying):
-`alhammad5057@gmail.com` / `password123`.
+- Stop: `Ctrl+C` (or `docker compose down`)
+- Reset all data: `docker compose down -v`, then run the command again
+
+### Windows — XAMPP (without Docker)
+
+1. Install [XAMPP](https://www.apachefriends.org/) with PHP 8.1+.
+2. Copy `php/` to `C:\xampp\htdocs\web-project\php`.
+3. Open **XAMPP Control Panel** and start **Apache** and **MySQL**.
+4. Open <http://localhost/phpmyadmin>, create a database named `web_project`
+   with collation `utf8mb4_unicode_ci`.
+5. Open **XAMPP Shell** and run:
+
+   ```bat
+   cd C:\xampp\htdocs\web-project
+   C:\xampp\php\php.exe php\install.php
+   ```
+
+6. Open <http://localhost/web-project/php/>.
+
+The default local DB settings are `localhost:3306`, user `root`, empty
+password, database `web_project` — the XAMPP defaults. If your setup differs,
+set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` before running.
+
+### Existing PHP + MariaDB
+
+Requires PHP 8.1+ with the `mysqli` extension and a running MariaDB/MySQL
+server.
+
+```bash
+# create the database once (or use phpMyAdmin)
+mariadb -u root -e "CREATE DATABASE web_project CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+
+# create tables + seed admin/sample data (safe to re-run)
+DB_USER=root DB_PASS='' php php/install.php
+
+# start the PHP development server
+DB_USER=root DB_PASS='' php -S 127.0.0.1:8080 -t php
+```
+
+Open <http://127.0.0.1:8080/>. With Apache, point the document root at
+`php/` instead of using `php -S`.
+
+### Fresh-install admin account
+
+Created only when the `users` table is empty:
+
+- **Email:** `alhammad5057@gmail.com`
+- **Password:** `password123`
+
+Change it before deploying. The live server and Docker setup also use this
+account for grading.
 
 ## What the site does
 
 - **Accounts** — sign up, sign in/out, profile, settings (light/dark, password),
   password reset by email.
-- **Notifications** — home page shows the latest in-app updates for team
-  invites, task assignments, status/progress changes and notes; the
-  Notifications page lists them all, with read/unread controls and an unread
-  badge in the sidebar.
-- **Teams** — anyone can create a team and becomes its owner; the owner
-  manages roles and can delete the team; a team admin manages members and
-  tasks; members see only their own tasks.
+- **Notifications** — latest updates on Home and all updates on
+  `notifications.php`, with read/unread controls and a sidebar unread badge.
+- **Teams** — anyone can create a team and becomes its owner; the owner or a
+  site admin manages roles and deletes the team; a team admin manages members
+  and tasks; members see only their own tasks.
 - **Tasks** — belong to one team: title, assignee, priority, due date, status,
   progress, notes; searchable task board plus task details.
 - **Chat** — every team has `# general` and `# project-updates`.
@@ -40,7 +93,72 @@ Seeded admin account (fresh install only — change before deploying):
 - **JavaScript** — shared `php/js/app.js`: theme, avatar menu, live chat
   refresh, client-side form validation, confirm prompts, instant task search
   and progress-bar animation.
-- **Admin panel** — `admin.php` is a Basic-Auth database overview (site-admin
-  account only) where admins can change user roles and delete users.
+- **Admin panel** — `admin.php` behind HTTP Basic Auth (site-admin account
+  only): database overview plus user role changes and user deletion.
 
-Full page list, setup and notes: [`php/README.md`](php/README.md).
+## Pages
+
+| Page | What it does |
+|---|---|
+| `index.php` | Public landing page |
+| `signup.php`, `signin.php`, `signout.php` | Accounts and sessions |
+| `forgot.php`, `reset.php` | Password reset by email |
+| `home.php` | Signed-in home: latest notifications, my tasks, my teams, my progress |
+| `notifications.php`, `notification.php` | All notifications; mark read and follow a link |
+| `teams.php`, `team.php`, `new_team.php` | Teams, members, roles, leaving and deletion |
+| `dashboard.php` | Cross-team dashboard, or one team with `?team=…` |
+| `crud.php` | “My tasks”, or a team task board with `?team=…` |
+| `task.php`, `new_task.php` | Task details + notes; redirect to task board |
+| `chat.php` | Team-only chat |
+| `profile.php`, `edit_profile.php`, `settings.php` | Profile, stats, editing, theme/password |
+| `about.php` | Public about page |
+| `admin.php` | Basic-Auth database overview + user management |
+
+## Admin panel
+
+Open `admin.php`. The browser asks for a username and password (HTTP Basic
+Auth), checked against `users` with `password_verify()` and
+`role = 'admin'`.
+
+- **Username:** the admin account email
+- **Password:** the admin account password
+
+Site admins can change another user's role and delete users. Self-demotion,
+self-deletion and removing the last admin are blocked. Deleting a user removes
+their owned teams, memberships, notes, messages and notifications and clears
+them from assigned tasks. Use HTTPS or a trusted network because Basic Auth
+sends credentials on every request.
+
+## Password reset and email
+
+1. Open `forgot.php` and enter the account email.
+2. With no SMTP configured, mail is appended to `storage/mail.log`. For local
+   development, run with `APP_DEBUG=1` to also show the reset link on the page.
+3. Open the link, choose a new password, then sign in.
+
+To send real mail, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+`SMTP_SECURE` (`tls` for STARTTLS on 587, `ssl` for port 465) and either
+`SMTP_PASS` or `SMTP_PASS_FILE` (a file outside the web root containing only
+the password). `MAIL_FROM` and `MAIL_FROM_NAME` set the sender. Keep
+`APP_DEBUG=0` on any shared server.
+
+Example with Gmail: `smtp.gmail.com`, port `587`, `SMTP_USER` = full Gmail
+address, and an App Password. The `From` address must be the same account.
+
+## Project layout
+
+- `php/` — the application
+  - `config.php`, `db.php`, `lib.php`, `layout.php` — config, DB connection, helpers, shared shell
+  - `schema.sql`, `install.php` — schema, migrations and seed data
+  - `css/style.css`, `css/app.css`, `js/app.js` — styles and shared JavaScript
+  - `storage/` — mail fallback log (not web-accessible)
+- `Dockerfile`, `compose.yaml`, `docker/` — automatic local setup for Windows/macOS/Linux
+- `README.md` — this guide
+
+## Notes
+
+- `password_hash()` / `password_verify()` are used; passwords never touch a URL.
+- Reset tokens are stored as SHA-256 hashes, expire after 1 hour, and are
+  single-use; reset emails are limited to one per account every 5 minutes.
+- `install.php` only runs from the command line; browser requests get 403.
+  Re-running it is safe (it only seeds empty tables).

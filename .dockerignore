@@ -1,0 +1,10 @@
+.git
+.gitignore
+.vscode
+README.md
+compose.yaml
+Dockerfile
+docker
+*.zip
+
+php/storage/mail.log

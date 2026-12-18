@@ -17,11 +17,11 @@ $env = static function (string $key, string $fallback): string {
 
 return [
     'db' => [
-        'host' => $env('DB_HOST', '127.0.0.1'),
+        'host' => $env('DB_HOST', 'localhost'),
         'port' => (int) $env('DB_PORT', '3306'),
         'name' => $env('DB_NAME', 'web_project'),
-        'user' => $env('DB_USER', 'webuser'),
-        'pass' => $env('DB_PASS', 'webpass'),
+        'user' => $env('DB_USER', 'root'),
+        'pass' => $env('DB_PASS', ''),
     ],
 
     // Used to build the reset link that is emailed.
