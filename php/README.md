@@ -59,7 +59,8 @@ Defaults live in `config.php`; override with `DB_HOST`, `DB_PORT`, `DB_NAME`,
 php install.php
 ```
 
-Creates the tables and seeds an admin:
+Creates the tables and seeds an admin (fresh install only — change the
+password before deploying):
 
 - **Email:** `alhammad5057@gmail.com`
 - **Password:** `password123`
@@ -130,9 +131,9 @@ and `role = 'admin'` in the database. There is no hard-coded password.
 - **Username:** the admin account email
 - **Password:** the admin account password
 
-The page is read-only and shows users, password-reset links, tasks, task notes,
-chat messages, teams and team members. Because Basic Auth sends the credentials
-on every request, use it over HTTPS or a trusted network.
+The page is read-only and shows users, password-reset status, tasks, task notes,
+chat messages, notifications, teams and team members. Because Basic Auth sends
+the credentials on every request, use it over HTTPS or a trusted network.
 
 ## Files
 

@@ -17,15 +17,21 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 }
 
 /** Escape text before printing it into HTML. */
-function e(?string $value): string
+function e(mixed $value): string
 {
+    if (is_array($value) || is_object($value)) {
+        return '';
+    }
+
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
 /** Read a trimmed POST value. */
 function post(string $key): string
 {
-    return trim((string) ($_POST[$key] ?? ''));
+    $value = $_POST[$key] ?? '';
+
+    return is_string($value) ? trim($value) : '';
 }
 
 /** Redirect and stop. */
@@ -369,7 +375,7 @@ function team_admin_emails(mysqli $conn, int $teamId): array
     return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
-/** True when the user may see a task: assignee, team admin, or site admin. */
+/** True when the user may see a task: site admin, team admin, or its team-member assignee. */
 function can_view_task(mysqli $conn, array $task, array $user): bool
 {
     if (($user['role'] ?? '') === 'admin') {
@@ -380,11 +386,16 @@ function can_view_task(mysqli $conn, array $task, array $user): bool
     if ($teamId <= 0) {
         return false;
     }
-    if ((int) ($task['assignee_id'] ?? 0) === (int) ($user['id'] ?? 0)) {
+
+    if (can_manage_team($conn, $teamId, $user)) {
         return true;
     }
 
-    return can_manage_team($conn, $teamId, $user);
+    if (team_role($conn, $teamId, (int) ($user['id'] ?? 0)) === null) {
+        return false;
+    }
+
+    return (int) ($task['assignee_id'] ?? 0) === (int) ($user['id'] ?? 0);
 }
 
 /** True when the user may create, edit or delete a task in this team. */

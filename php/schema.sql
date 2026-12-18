@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS items (
     description TEXT,
     status ENUM('todo', 'progress', 'done') NOT NULL DEFAULT 'todo',
     priority ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium',
-    assignee VARCHAR(80) DEFAULT NULL,
+    assignee VARCHAR(191) DEFAULT NULL,
     assignee_id INT UNSIGNED DEFAULT NULL,
     progress TINYINT UNSIGNED NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

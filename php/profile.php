@@ -40,7 +40,7 @@ foreach ($myTasks as $task) {
 }
 
 $completion = $assigned > 0 ? (int) round($done / $assigned * 100) : 0;
-$initial = strtoupper(substr((string) $user['first_name'], 0, 1));
+$initial = strtoupper(mb_substr((string) $user['first_name'], 0, 1));
 $teams = user_teams($conn, $userId);
 
 page_header('My Profile', $user);

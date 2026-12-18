@@ -194,6 +194,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($memberId === (int) ($team['created_by'] ?? 0)) {
             flash('The team owner cannot be removed.', 'error');
+        } elseif ($current === 'admin' && !$isOwner) {
+            flash('Only the team owner can remove another team admin.', 'error');
         } elseif ($current === null) {
             flash('That person is not in this team.', 'error');
         } elseif ($current === 'admin' && team_admin_count($conn, $teamId) <= 1) {
@@ -335,7 +337,7 @@ if ($canManage) {
 $stmt->execute();
 $recentTasks = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-$initial = strtoupper(substr((string) $team['name'], 0, 1));
+$initial = strtoupper(mb_substr((string) $team['name'], 0, 1));
 
 page_header('Team · ' . $team['name'], $user);
 ?>

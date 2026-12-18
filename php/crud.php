@@ -517,7 +517,7 @@ $selectedAssignee = $editing !== null
         <?php foreach ($myTeams as $t): ?>
             <li class="team-card">
                 <div class="team-card-head">
-                    <span class="team-mark" aria-hidden="true"><?= e(strtoupper(substr((string) $t['name'], 0, 1))) ?></span>
+                    <span class="team-mark" aria-hidden="true"><?= e(strtoupper(mb_substr((string) $t['name'], 0, 1))) ?></span>
                     <div>
                         <strong><a href="crud.php?team=<?= (int) $t['id'] ?>"><?= e($t['name']) ?></a></strong>
                         <small><?= e($t['role']) ?> &middot; <?= (int) $t['tasks'] ?> tasks</small>

@@ -248,7 +248,7 @@ header('WWW-Authenticate: Basic realm="..."');
 ```
 
 There is no hard-coded password. The page is **read-only** and shows users,
-reset tokens, tasks, notes, messages, teams and members.
+reset status, tasks, notes, messages, notifications, teams and members.
 
 Basic Auth sends the password on every request, so use HTTPS or a trusted
 network (Tailscale) in real use.

@@ -39,7 +39,7 @@ page_header('My teams', $user);
             <li class="team-card">
                 <div class="team-card-head">
                     <span class="team-mark" aria-hidden="true">
-                        <?= e(strtoupper(substr((string) $team['name'], 0, 1))) ?>
+                        <?= e(strtoupper(mb_substr((string) $team['name'], 0, 1))) ?>
                     </span>
                     <div>
                         <strong><a href="team.php?id=<?= (int) $team['id'] ?>"><?= e($team['name']) ?></a></strong>

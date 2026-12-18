@@ -101,6 +101,13 @@ $teamMembers = $conn->query(
      ORDER BY tm.team_id, u.first_name'
 )->fetch_all(MYSQLI_ASSOC);
 
+$notifications = $conn->query(
+    'SELECT n.id, n.user_id, u.email, n.message, n.link, n.is_read, n.created_at
+     FROM notifications n
+     LEFT JOIN users u ON u.id = n.user_id
+     ORDER BY n.id DESC'
+)->fetch_all(MYSQLI_ASSOC);
+
 $activeResets = count(array_filter($resets, static fn (array $r): bool => $r['status'] === 'active'));
 
 page_header('Admin · all stored data', $user, false);
@@ -115,6 +122,7 @@ page_header('Admin · all stored data', $user, false);
     <div class="stat"><a href="#users"><strong><?= count($users) ?></strong>Users</a></div>
     <div class="stat"><a href="#tasks"><strong><?= count($tasks) ?></strong>Tasks</a></div>
     <div class="stat"><a href="#messages"><strong><?= count($messages) ?></strong>Messages</a></div>
+    <div class="stat"><a href="#notifications"><strong><?= count($notifications) ?></strong>Notifications</a></div>
     <div class="stat"><a href="#teams"><strong><?= count($teams) ?></strong>Teams</a></div>
     <div class="stat"><a href="#resets"><strong><?= count($resets) ?></strong>Reset links</a></div>
     <div class="stat"><a href="#resets"><strong><?= $activeResets ?></strong>Active resets</a></div>
@@ -297,6 +305,39 @@ page_header('Admin · all stored data', $user, false);
                     <td><?= e((string) ($message['email'] ?? '')) ?: '—' ?></td>
                     <td><?= nl2br(e($message['body'])) ?></td>
                     <td><?= e($message['created_at']) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>
+
+<h2 id="notifications">Notifications (<?= count($notifications) ?>)</h2>
+
+<?php if ($notifications === []): ?>
+    <div class="card"><p class="muted">No notifications yet.</p></div>
+<?php else: ?>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Message</th>
+                <th>Link</th>
+                <th>Read</th>
+                <th>Created</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($notifications as $notification): ?>
+                <tr>
+                    <td><?= (int) $notification['id'] ?></td>
+                    <td><?= e((string) ($notification['email'] ?? '')) ?: 'user #' . (int) $notification['user_id'] ?></td>
+                    <td><?= e($notification['message']) ?></td>
+                    <td><?= e((string) ($notification['link'] ?? '')) ?: '—' ?></td>
+                    <td><?= (int) $notification['is_read'] === 1 ? 'yes' : 'no' ?></td>
+                    <td><?= e($notification['created_at']) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

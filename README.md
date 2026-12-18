@@ -18,7 +18,8 @@ php -S 127.0.0.1:8080           # → http://127.0.0.1:8080/
 The database is `web_project` on MariaDB/MySQL (`DB_HOST`, `DB_PORT`,
 `DB_NAME`, `DB_USER`, `DB_PASS` override the defaults in `php/config.php`).
 
-Seeded admin account: `alhammad5057@gmail.com` / `password123`.
+Seeded admin account (fresh install only — change before deploying):
+`alhammad5057@gmail.com` / `password123`.
 
 ## What the site does
 

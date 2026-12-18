@@ -61,6 +61,18 @@ foreach ($upgrades as $column => $sql) {
     }
 }
 
+// A user's full name can be up to 161 characters, so widen old assignee columns.
+$result = $conn->query("SHOW COLUMNS FROM items LIKE 'assignee'");
+$assigneeColumn = $result->fetch_assoc();
+
+if (
+    $assigneeColumn
+    && preg_match('/varchar\((\d+)\)/i', (string) $assigneeColumn['Type'], $match) === 1
+    && (int) $match[1] < 191
+) {
+    $conn->query('ALTER TABLE items MODIFY assignee VARCHAR(191) DEFAULT NULL');
+}
+
 /*
  * Upgrade messages and team_members too. These tables exist after schema.sql,
  * but older databases were created without the team column / joined_at.

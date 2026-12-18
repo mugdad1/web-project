@@ -41,7 +41,7 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
 
         $firstName = (string) ($user['first_name'] ?? '');
         $fullName = trim($firstName . ' ' . (string) ($user['last_name'] ?? ''));
-        $initial = $firstName !== '' ? strtoupper($firstName[0]) : 'U';
+        $initial = $firstName !== '' ? strtoupper(mb_substr($firstName, 0, 1)) : 'U';
         ?>
 <!DOCTYPE html>
 <html lang="en">
