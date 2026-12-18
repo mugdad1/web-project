@@ -75,40 +75,6 @@ page_header('About', $user);
     </div>
 
     <div class="home-col">
-        <section aria-labelledby="team-heading">
-            <div class="card-head">
-                <h3 id="team-heading">Who built it</h3>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Layer</th>
-                            <th>Owner</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>HTML — page structure</td>
-                            <td>Ali</td>
-                        </tr>
-                        <tr>
-                            <td>CSS — design and themes</td>
-                            <td>Ahmed</td>
-                        </tr>
-                        <tr>
-                            <td>JavaScript — behaviour</td>
-                            <td>Kumail</td>
-                        </tr>
-                        <tr>
-                            <td>PHP, database and security</td>
-                            <td>Mugdad</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
         <section aria-labelledby="stack-heading">
             <div class="card-head">
                 <h3 id="stack-heading">Built with</h3>
