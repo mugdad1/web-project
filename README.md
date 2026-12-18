@@ -76,6 +76,25 @@ Created only when the `users` table is empty:
 Change it before deploying. The live server and Docker setup also use this
 account for grading.
 
+## Standalone HTML/CSS/JS (M1–M3)
+
+The original static mockup is kept separately in **`static/`** so the HTML,
+CSS and JavaScript work stays visible alongside the PHP application:
+
+- Pages: `static/index.html`, `signup.html`, `signin.html`, `home.html`,
+  `dashboard.html`, `profile.html`, `edit-profile.html`, `settings.html`,
+  `new-task.html`, `new-team.html`, `chat.html`, `task-details.html`
+- Assets: `static/css/style.css`, `static/js/app.js`
+
+It uses browser demo data (`localStorage`) and is not the live backend.
+Open `static/index.html` directly, or serve it with:
+
+```bash
+python3 -m http.server 8090 -d static
+```
+
+The dynamic PHP + MariaDB application is in **`php/`**.
+
 ## What the site does
 
 - **Accounts** — sign up, sign in/out, profile, settings (light/dark, password),
@@ -152,6 +171,7 @@ address, and an App Password. The `From` address must be the same account.
   - `schema.sql`, `install.php` — schema, migrations and seed data
   - `css/style.css`, `css/app.css`, `js/app.js` — styles and shared JavaScript
   - `storage/` — mail fallback log (not web-accessible)
+- `static/` — standalone M1–M3 HTML/CSS/JS pages and demo script
 - `Dockerfile`, `compose.yaml`, `docker/` — automatic local setup for Windows/macOS/Linux
 - `README.md` — this guide
 

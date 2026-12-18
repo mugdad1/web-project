@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Management - New Team</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>New Team</h1>
+        <nav>
+<a href="home.html">Home</a>
+<a href="profile.html">Profile</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="settings.html">Settings</a>
+<a href="index.html">Sign Out</a>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <h2>Create a Team</h2>
+            <form action="home.html" method="get">
+                <!--
+                    MOCKUP ONLY - there is no backend yet, so this form goes nowhere.
+                    No password field here, but member emails would still land in the
+                    URL, browser history and server access logs.
+
+                    BEFORE A BACKEND IS ADDED:
+                      1. method="get" -> method="post"
+                      2. handle the POST server-side (PHP)
+                -->
+                <fieldset>
+                    <legend>Team Details</legend><br>
+                    <label for="teamname">Team Name:</label><br>
+                    <input type="text" id="teamname" name="teamname" required placeholder="e.g. Team Alpha"><br><br>
+                </fieldset>
+
+                <!-- Demo role switch: only admins see this block. Not real security. -->
+                <div data-admin-only>
+                    <fieldset>
+                        <legend>Add Member</legend><br>
+                        <label for="m1">Member email:</label><br>
+                        <input type="email" id="m1" name="m1" placeholder="name@email.com" required>
+                        <select id="m1r" name="m1r">
+                            <option value="admin" selected>Admin</option>
+                            <option value="member">Member</option>
+                        </select><br>
+                        <p><em>Admin: manages members and tasks. Member: sees their own assigned tasks.</em></p><br>
+                    </fieldset>
+                </div>
+                <p class="locked-note" id="role-locked" hidden>Only admins can add new members. Switch to the Admin demo role on My Home.</p>
+                <br>
+                <input type="submit" value="Create Team">
+                <input type="reset" value="Clear">
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <hr>
+    </footer>
+</body>
+</html>
