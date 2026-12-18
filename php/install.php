@@ -15,7 +15,12 @@ if (PHP_SAPI !== 'cli') {
 require __DIR__ . '/db.php';
 
 $conn = db();
-$sql = file_get_contents(__DIR__ . '/schema.sql');
+$schemaPath = __DIR__ . '/schema.sql';
+if (!is_file($schemaPath)) {
+    // Deployments may keep schema.sql outside the web root.
+    $schemaPath = dirname(__DIR__) . '/schema.sql';
+}
+$sql = is_file($schemaPath) ? file_get_contents($schemaPath) : false;
 
 if ($sql === false) {
     exit("schema.sql could not be read.\n");
@@ -172,20 +177,31 @@ $items = (int) $result->fetch_assoc()['c'];
 
 if ($items === 0) {
     $seed = [
-        ['Layout skeleton', '2026-09-20', 'Header, nav and footer done.', 'done', 'low', 'Mugdad', 100],
-        ['Landing page', '2026-09-23', 'Hero and feature cards.', 'progress', 'high', 'Ali', 50],
-        ['Sign up page', '2026-09-23', 'Registration form.', 'progress', 'medium', 'Ahmed', 40],
-        ['Dashboard page', '2026-09-24', 'Task table and stats.', 'todo', 'medium', 'Kumail', 0],
+        ['Layout skeleton', '2026-09-20', 'Header, nav and footer done.', 'done', 'low', 100],
+        ['Landing page', '2026-09-23', 'Hero and feature cards.', 'progress', 'high', 50],
+        ['Sign up page', '2026-09-23', 'Registration form.', 'progress', 'medium', 40],
+        ['Dashboard page', '2026-09-24', 'Task table and stats.', 'todo', 'medium', 0],
     ];
+
+    /*
+     * Seed tasks belong to the first site admin so assignee_id is a real link.
+     * If no admin exists, they are left unassigned rather than using stale names.
+     */
+    $result = $conn->query("SELECT id, first_name, last_name FROM users WHERE role = 'admin' ORDER BY id LIMIT 1");
+    $seedOwner = $result->fetch_assoc();
+    $ownerId = $seedOwner ? (int) $seedOwner['id'] : null;
+    $ownerName = $seedOwner
+        ? trim($seedOwner['first_name'] . ' ' . $seedOwner['last_name'])
+        : null;
 
     $stmt = $conn->prepare(
         'INSERT INTO items
-            (name, due_date, description, status, priority, assignee, progress)
-         VALUES (?, ?, ?, ?, ?, ?, ?)'
+            (name, due_date, description, status, priority, assignee, assignee_id, progress)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
 
-    foreach ($seed as [$name, $due, $description, $status, $priority, $assignee, $progress]) {
-        $stmt->bind_param('ssssssi', $name, $due, $description, $status, $priority, $assignee, $progress);
+    foreach ($seed as [$name, $due, $description, $status, $priority, $progress]) {
+        $stmt->bind_param('ssssssii', $name, $due, $description, $status, $priority, $ownerName, $ownerId, $progress);
         $stmt->execute();
     }
 

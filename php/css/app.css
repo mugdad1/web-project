@@ -302,6 +302,51 @@ table td .muted {
     display: flex;
 }
 
+/* JS form validation + progress animation */
+.field-error {
+    margin: 4px 0 0;
+    color: #b91c1c;
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, .12);
+}
+
+.progress-fill {
+    transition: width .45s ease;
+}
+
+/* home notifications */
+.notifications {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.notifications li {
+    cursor: default;
+}
+
+.notifications li form {
+    margin: 0;
+    flex: 0 0 auto;
+}
+
+.notifications li a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.notifications li a:hover {
+    color: var(--accent-dark);
+    text-decoration: underline;
+}
+
 /* team cards (ClickUp-style workspaces) */
 .team-grid {
     list-style: none;

@@ -18,6 +18,7 @@ require __DIR__ . '/layout.php';
 $user = require_login();
 $conn = db();
 $userId = (int) $user['id'];
+$actorName = user_full_name($user);
 
 $teamId = (int) ($_GET['team'] ?? $_POST['team'] ?? 0);
 $team = null;
@@ -63,8 +64,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($taskId > 0) {
         $stmt = $conn->prepare(
-            'SELECT id, team_id, name, status, priority, progress, assignee, assignee_id
-             FROM items WHERE id = ? LIMIT 1'
+            'SELECT i.id, i.team_id, i.name, i.status, i.priority, i.progress,
+                    i.assignee, i.assignee_id, t.name AS team_name
+             FROM items i
+             LEFT JOIN teams t ON t.id = i.team_id
+             WHERE i.id = ? LIMIT 1'
         );
         $stmt->bind_param('i', $taskId);
         $stmt->execute();
@@ -96,6 +100,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($name === '') {
             $errors[] = 'Task title is required.';
+        } elseif (mb_strlen($name) > 120) {
+            $errors[] = 'Task title is too long (max 120 characters).';
+        }
+        if (mb_strlen($description) > 2000) {
+            $errors[] = 'Description is too long (max 2000 characters).';
         }
         if (!in_array($status, ['todo', 'progress', 'done'], true)) {
             $errors[] = 'Choose a valid status.';
@@ -138,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($status === 'todo') {
             $progress = 0;
         } elseif ($action === 'update' && $task !== null) {
-            $progress = (int) $task['progress'];
+            $progress = task_status_progress('progress', (int) $task['progress']);
         } else {
             $progress = 50;
         }
@@ -173,10 +182,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $progress
             );
             $stmt->execute();
+            $newTaskId = (int) $conn->insert_id;
+
+            if ($assigneeValue !== null && (int) $assigneeValue !== $userId) {
+                notify_user(
+                    $conn,
+                    (int) $assigneeValue,
+                    $actorName . ' assigned you the task "' . $name . '" in "'
+                        . (string) ($team['name'] ?? 'the team') . '".',
+                    'task.php?id=' . $newTaskId
+                );
+            }
 
             flash('Task created.');
             redirect('crud.php?team=' . $teamId);
         }
+
+        $oldAssigneeId = (int) ($task['assignee_id'] ?? 0);
 
         $stmt = $conn->prepare(
             'UPDATE items
@@ -198,6 +220,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $teamId
         );
         $stmt->execute();
+
+        if (
+            $assigneeValue !== null
+            && (int) $assigneeValue !== $oldAssigneeId
+            && (int) $assigneeValue !== $userId
+        ) {
+            notify_user(
+                $conn,
+                (int) $assigneeValue,
+                $actorName . ' assigned you the task "' . $name . '" in "'
+                    . (string) ($team['name'] ?? 'the team') . '".',
+                'task.php?id=' . $taskId
+            );
+        }
 
         flash($stmt->affected_rows > 0 ? 'Task updated.' : 'No changes were saved.');
         redirect('crud.php?team=' . $teamId);
@@ -241,6 +277,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bind_param('sii', $assigneeName, $assigneeValue, $taskId);
         $stmt->execute();
 
+        if (
+            $assigneeValue !== null
+            && (int) $assigneeValue !== $userId
+            && (int) $assigneeValue !== (int) ($task['assignee_id'] ?? 0)
+        ) {
+            notify_user(
+                $conn,
+                (int) $assigneeValue,
+                $actorName . ' assigned you the task "' . (string) ($task['name'] ?? '')
+                    . '" in "' . (string) ($task['team_name'] ?? 'the team') . '".',
+                'task.php?id=' . $taskId
+            );
+        }
+
         flash($assigneeId > 0 ? 'Task assigned to ' . $assigneeName . '.' : 'Task is now unassigned.');
         redirect('crud.php?team=' . $targetTeamId);
     }
@@ -262,11 +312,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('crud.php?team=' . $targetTeamId);
         }
 
-        $progress = $status === 'done' ? 100 : ($status === 'todo' ? 0 : max(1, min(99, (int) ($task['progress'] ?? 50))));
+        $progress = task_status_progress($status, (int) ($task['progress'] ?? 0));
 
         $stmt = $conn->prepare('UPDATE items SET status = ?, progress = ? WHERE id = ?');
         $stmt->bind_param('sii', $status, $progress, $taskId);
         $stmt->execute();
+
+        notify_task_progress(
+            $conn,
+            $task,
+            $userId,
+            $actorName,
+            'changed the status to ' . task_status_label($status) . ' for'
+        );
 
         flash($status === 'done' ? 'Task marked complete.' : 'Task status updated.');
         redirect('crud.php?team=' . $targetTeamId);
@@ -294,6 +352,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $conn->prepare('UPDATE items SET progress = ?, status = ? WHERE id = ?');
         $stmt->bind_param('isi', $value, $newStatus, $taskId);
         $stmt->execute();
+
+        notify_task_progress(
+            $conn,
+            $task,
+            $userId,
+            $actorName,
+            'updated progress to ' . $value . '% on'
+        );
 
         flash('Progress updated to ' . $value . '%.');
         redirect('crud.php?team=' . $targetTeamId);
@@ -513,7 +579,7 @@ $selectedAssignee = $editing !== null
                 </p>
             <?php else: ?>
                 <div class="table-wrap">
-                    <table>
+                    <table data-task-table>
                         <thead>
                             <tr>
                                 <th>Task</th>
@@ -631,7 +697,7 @@ $selectedAssignee = $editing !== null
 
                                             <?php if ($taskCanManage): ?>
                                                 <form method="post" action="crud.php"
-                                                      onsubmit="return confirm('Delete this task?');">
+                                                      data-confirm="Delete this task?">
                                                     <?= csrf_field() ?>
                                                     <input type="hidden" name="team" value="<?= $rowTeamId ?>">
                                                     <input type="hidden" name="action" value="delete">
@@ -671,12 +737,12 @@ $selectedAssignee = $editing !== null
                     <?php endif; ?>
 
                     <label for="name">Title *</label>
-                    <input type="text" id="name" name="name" required
+                    <input type="text" id="name" name="name" required maxlength="120"
                            placeholder="e.g. Build the landing page"
                            value="<?= e($editing['name'] ?? '') ?>">
 
                     <label for="description">Description</label>
-                    <textarea id="description" name="description"
+                    <textarea id="description" name="description" maxlength="2000"
                               placeholder="What needs to be done?"><?= e($editing['description'] ?? '') ?></textarea>
 
                     <label for="assignee_id">Assignee</label>

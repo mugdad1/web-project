@@ -7,7 +7,8 @@ data is stored in MariaDB, and every action is checked on the server.
 touches and end-to-end testing remain.
 
 The app lives in the **`php/`** folder (it was called `m4/` during the
-milestone). The static M1–M3 pages are still in the repo root for reference.
+milestone). It is the complete deliverable: PHP pages, green stylesheet and the
+shared `php/js/app.js` script.
 
 ---
 
@@ -19,7 +20,7 @@ milestone). The static M1–M3 pages are still in the repo root for reference.
 | Database | MariaDB / MySQL (`web_project`, `utf8mb4`) |
 | DB access | `mysqli` with **prepared statements** |
 | Web server | Apache `httpd` + PHP-FPM |
-| Frontend | the shared `css/style.css` + `css/app.css`, `js/app.js` |
+| Frontend | `php/css/style.css` + `php/css/app.css`, `php/js/app.js` |
 | Mail | SMTP (Gmail STARTTLS) with a local `storage/mail.log` fallback |
 
 No framework, no Composer package is required.
@@ -33,7 +34,8 @@ No framework, no Composer package is required.
 | `index.php` | Public landing page at `/` |
 | `signup.php` / `signin.php` / `signout.php` | Accounts and sessions |
 | `forgot.php` / `reset.php` | Password reset by email |
-| `home.php` | Signed-in home: my tasks, my teams, my progress |
+| `home.php` | Signed-in home: notifications, my tasks, my teams, my progress |
+| `notification.php` | Marks one notification read and opens its link |
 | `teams.php` | My teams hub; create, open, delete (owner) or leave |
 | `new_team.php` | Create a team, optionally add one member |
 | `team.php?id=…` | Members, roles, add/remove, leave, delete |
@@ -131,6 +133,7 @@ Password reset:
 | `items` | tasks | `team_id`, `name`, `due_date`, `description`, `status`, `priority`, `assignee`, `assignee_id`, `progress` |
 | `task_notes` | notes on a task | `item_id`, `user_id`, `body` |
 | `messages` | team chat | `team_id`, `user_id`, `channel`, `body` |
+| `notifications` | in-app home notifications | `user_id`, `message`, `link`, `is_read` |
 
 Deleting a team cascades to its members, tasks, notes and messages. Deleting a
 user clears their task assignments.
@@ -203,6 +206,20 @@ Helpers: `team_access()`, `team_role()`, `can_manage_team()`,
 
 ---
 
+## 9b. Notifications
+
+`notifications` stores one row per recipient (`notify_user()` in `lib.php`).
+The home page shows the latest 15 with an unread count, a **Mark read** button
+per item, and **Mark all read**. Clicking a notification goes through
+`notification.php`, which marks it read and follows the saved internal link.
+
+Notifications are created when someone is added to a team, when a task is
+assigned to someone, when the assignee (or an admin) changes a task's status or
+progress, and when a note is added to a task. The actor never notifies
+themselves.
+
+---
+
 ## 10. Email
 
 `mailer.php` talks SMTP directly with PHP streams — no extra library.
@@ -272,6 +289,9 @@ renamed from `m4` and the Apache virtual host was updated to match.
 - Non-owner admin: can manage tasks/members but cannot change roles or delete.
 - Owner / site admin: full control.
 - Emails: add-member and leave notifications delivered.
+- In-app notifications appear on Home for team invites, assignments, status
+  changes and notes; mark read and mark all read work.
+- Team dashboard shows completion by member alongside project completion.
 - Light and dark themes on desktop and phone width.
 
 ---

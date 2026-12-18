@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 /**
  * One shared mysqli connection.
  * Prepared statements are used everywhere a value comes from the user.
@@ -33,8 +38,9 @@ function db(): mysqli
         $offset = (new DateTimeImmutable('now'))->format('P');
         $conn->query("SET time_zone = '{$offset}'");
     } catch (mysqli_sql_exception $e) {
+        error_log('Database connection failed: ' . $e->getMessage());
         http_response_code(500);
-        exit('Database connection failed: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'));
+        exit('The service is temporarily unavailable. Please try again later.');
     }
 
     return $conn;

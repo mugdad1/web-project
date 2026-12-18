@@ -1,9 +1,16 @@
 <?php
 declare(strict_types=1);
 
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_set_cookie_params([
         'httponly' => true,
+        'secure' => $https,
         'samesite' => 'Lax',
     ]);
     session_start();
@@ -157,6 +164,22 @@ function task_progress(array $task): int
     }
 
     return max(0, min(100, (int) ($task['progress'] ?? 0)));
+}
+
+/** Progress to store when a task moves to a status. */
+function task_status_progress(string $status, int $current): int
+{
+    if ($status === 'done') {
+        return 100;
+    }
+    if ($status === 'todo') {
+        return 0;
+    }
+    if ($current <= 0 || $current >= 100) {
+        return 50;
+    }
+
+    return $current;
 }
 
 /** Small due-date pill: ['overdue'|'soon'|'scheduled'|'none', label]. */
@@ -373,5 +396,112 @@ function can_manage_team(mysqli $conn, int $teamId, array $user): bool
 
     return team_role($conn, $teamId, (int) $user['id']) === 'admin';
 }
+
+/* ---------- in-app notifications ---------- */
+
+/** Add one notification for a user (never for the person who acted). */
+function notify_user(mysqli $conn, int $userId, string $message, ?string $link = null): void
+{
+    if ($userId <= 0) {
+        return;
+    }
+
+    $message = mb_substr(trim($message), 0, 255);
+    $stmt = $conn->prepare(
+        'INSERT INTO notifications (user_id, message, link) VALUES (?, ?, ?)'
+    );
+    $stmt->bind_param('iss', $userId, $message, $link);
+    $stmt->execute();
+}
+
+/** Notify every team admin except the actor. */
+function notify_team_admins(
+    mysqli $conn,
+    int $teamId,
+    int $excludeUserId,
+    string $message,
+    ?string $link = null
+): void {
+    if ($teamId <= 0) {
+        return;
+    }
+
+    $stmt = $conn->prepare(
+        "SELECT user_id FROM team_members
+         WHERE team_id = ? AND role = 'admin' AND user_id <> ?"
+    );
+    $stmt->bind_param('ii', $teamId, $excludeUserId);
+    $stmt->execute();
+
+    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    foreach ($rows as $row) {
+        notify_user($conn, (int) $row['user_id'], $message, $link);
+    }
+}
+
+/**
+ * Notify whoever cares about a task status/progress change: the assignee when
+ * someone else changed it, otherwise the team admins.
+ */
+function notify_task_progress(
+    mysqli $conn,
+    array $task,
+    int $actorId,
+    string $actorName,
+    string $what
+): void {
+    $taskId = (int) ($task['id'] ?? 0);
+    $teamId = (int) ($task['team_id'] ?? 0);
+    $name = (string) ($task['name'] ?? 'a task');
+    $assigneeId = (int) ($task['assignee_id'] ?? 0);
+    $message = $actorName . ' ' . $what . ' "' . $name . '".';
+    $link = $taskId > 0 ? 'task.php?id=' . $taskId : null;
+
+    if ($assigneeId > 0 && $assigneeId !== $actorId) {
+        notify_user($conn, $assigneeId, $message, $link);
+
+        return;
+    }
+
+    notify_team_admins($conn, $teamId, $actorId, $message, $link);
+}
+
+/** Notify assignee and team admins about a note on a task. */
+function notify_task_note(
+    mysqli $conn,
+    array $task,
+    int $actorId,
+    string $actorName
+): void {
+    $taskId = (int) ($task['id'] ?? 0);
+    $teamId = (int) ($task['team_id'] ?? 0);
+    $link = $taskId > 0 ? 'task.php?id=' . $taskId : null;
+    $message = $actorName . ' added a note to "' . (string) ($task['name'] ?? 'a task') . '".';
+
+    $seen = [$actorId => true];
+    $assigneeId = (int) ($task['assignee_id'] ?? 0);
+
+    if ($assigneeId > 0 && !isset($seen[$assigneeId])) {
+        notify_user($conn, $assigneeId, $message, $link);
+        $seen[$assigneeId] = true;
+    }
+
+    if ($teamId > 0) {
+        $stmt = $conn->prepare(
+            "SELECT user_id FROM team_members WHERE team_id = ? AND role = 'admin'"
+        );
+        $stmt->bind_param('i', $teamId);
+        $stmt->execute();
+
+        foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
+            $adminId = (int) $row['user_id'];
+            if (!isset($seen[$adminId])) {
+                notify_user($conn, $adminId, $message, $link);
+                $seen[$adminId] = true;
+            }
+        }
+    }
+}
+
 
 

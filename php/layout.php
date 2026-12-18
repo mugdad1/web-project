@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 /**
  * Shared page shell.
  *
@@ -46,6 +51,7 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
     <title><?= e($title) ?> · Project Management</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/app.css">
+    <script src="js/app.js" defer></script>
 </head>
 <body class="home-page app-shell" data-user="<?= e($firstName) ?>">
     <script>
@@ -141,6 +147,7 @@ function page_header(string $title, ?array $user = null, bool $showSignOut = tru
     <title><?= e($title) ?> · Project Management</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/app.css">
+    <script src="js/app.js" defer></script>
 </head>
 <body>
     <header>
@@ -173,35 +180,6 @@ function page_footer(): void
             <p>Mugdad, Ali, Ahmed, Kumail &middot; <a href="about.php">About this site</a></p>
         </footer>
     </div>
-
-    <script>
-    // Account dropdown in the topbar (same behaviour as js/app.js).
-    (function () {
-        var btn = document.getElementById('avatar-btn');
-        var menu = document.getElementById('avatar-dropdown');
-        if (!btn || !menu) { return; }
-
-        function close() {
-            menu.hidden = true;
-            btn.setAttribute('aria-expanded', 'false');
-        }
-
-        btn.addEventListener('click', function (event) {
-            event.stopPropagation();
-            var open = menu.hidden;
-            menu.hidden = !open;
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-
-        document.addEventListener('click', function (event) {
-            if (!menu.hidden && !event.target.closest('.avatar-menu')) { close(); }
-        });
-
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && !menu.hidden) { close(); btn.focus(); }
-        });
-    }());
-    </script>
 </body>
 </html>
         <?php

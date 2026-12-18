@@ -24,13 +24,19 @@ Seeded admin account: `alhammad5057@gmail.com` / `password123`.
 
 - **Accounts** — sign up, sign in/out, profile, settings (light/dark, password),
   password reset by email.
+- **Notifications** — home page shows in-app updates for team invites, task
+  assignments, status/progress changes and notes, with read/unread controls.
 - **Teams** — anyone can create a team and becomes its owner; the owner
   manages roles and can delete the team; a team admin manages members and
   tasks; members see only their own tasks.
 - **Tasks** — belong to one team: title, assignee, priority, due date, status,
   progress, notes; searchable task board plus task details.
 - **Chat** — every team has `# general` and `# project-updates`.
-- **Dashboard** — completion pie and statistics, per team or across teams.
+- **Dashboard** — completion pie and statistics, per team or across teams,
+  plus completion by member on each team dashboard.
+- **JavaScript** — shared `php/js/app.js`: theme, avatar menu, live chat
+  refresh, client-side form validation, confirm prompts, instant task search
+  and progress-bar animation.
 - **Admin view** — `admin.php` is a read-only database overview behind HTTP
   Basic Auth (site-admin account only).
 

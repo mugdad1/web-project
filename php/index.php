@@ -21,6 +21,7 @@ $user = current_user();
     <title>Project Management</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/app.css">
+    <script src="js/app.js" defer></script>
 </head>
 <body class="landing-page">
     <header>

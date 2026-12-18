@@ -14,6 +14,28 @@ $conn = db();
 $userId = (int) $user['id'];
 $firstName = (string) ($user['first_name'] ?? '');
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    check_csrf();
+    $action = (string) ($_POST['action'] ?? '');
+
+    if ($action === 'notification_read') {
+        $notificationId = (int) ($_POST['id'] ?? 0);
+        $stmt = $conn->prepare(
+            'UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?'
+        );
+        $stmt->bind_param('ii', $notificationId, $userId);
+        $stmt->execute();
+    } elseif ($action === 'notifications_read_all') {
+        $stmt = $conn->prepare(
+            'UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0'
+        );
+        $stmt->bind_param('i', $userId);
+        $stmt->execute();
+    }
+
+    redirect('home.php');
+}
+
 $teams = user_teams($conn, $userId);
 $teamIds = array_map(static fn (array $t): int => (int) $t['id'], $teams);
 
@@ -60,6 +82,24 @@ foreach ($myTasks as $task) {
 
 $total = count($myTasks);
 $overall = $total > 0 ? (int) round($counts['done'] / $total * 100) : 0;
+
+$stmt = $conn->prepare(
+    'SELECT id, message, link, is_read, created_at
+     FROM notifications
+     WHERE user_id = ?
+     ORDER BY created_at DESC, id DESC
+     LIMIT 15'
+);
+$stmt->bind_param('i', $userId);
+$stmt->execute();
+$notifications = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+$stmt = $conn->prepare(
+    'SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND is_read = 0'
+);
+$stmt->bind_param('i', $userId);
+$stmt->execute();
+$unread = (int) ($stmt->get_result()->fetch_assoc()['c'] ?? 0);
 
 page_header('Home', $user);
 ?>
@@ -148,6 +188,54 @@ page_header('Home', $user);
     </div>
 
     <div class="home-col">
+        <section class="card" aria-labelledby="notifications-heading">
+            <div class="card-head">
+                <h3 id="notifications-heading">
+                    Notifications
+                    <?php if ($unread > 0): ?><span class="tag"><?= $unread ?> new</span><?php endif; ?>
+                </h3>
+                <?php if ($unread > 0): ?>
+                    <form method="post" action="home.php">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="notifications_read_all">
+                        <button class="linklike" type="submit">Mark all read</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+
+            <?php if ($notifications === []): ?>
+                <p class="empty">No notifications yet. Team invites, assignments and updates will appear here.</p>
+            <?php else: ?>
+                <ul class="notifications">
+                    <?php foreach ($notifications as $notification): ?>
+                        <li class="<?= (int) $notification['is_read'] === 1 ? 'is-read' : '' ?>">
+                            <div>
+                                <?php if (!empty($notification['link'])): ?>
+                                    <a href="notification.php?id=<?= (int) $notification['id'] ?>">
+                                        <?= e($notification['message']) ?>
+                                    </a>
+                                <?php else: ?>
+                                    <?= e($notification['message']) ?>
+                                <?php endif; ?>
+                                <br>
+                                <small class="muted">
+                                    <?= e(date('d M H:i', strtotime($notification['created_at']))) ?>
+                                </small>
+                            </div>
+                            <?php if ((int) $notification['is_read'] === 0): ?>
+                                <form method="post" action="home.php">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="notification_read">
+                                    <input type="hidden" name="id" value="<?= (int) $notification['id'] ?>">
+                                    <button class="btn btn-small btn-secondary" type="submit">Mark read</button>
+                                </form>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </section>
+
         <section class="card" aria-labelledby="progress-heading">
             <div class="card-head">
                 <h3 id="progress-heading">My progress</h3>

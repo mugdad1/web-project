@@ -96,6 +96,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($body === '') {
         flash('Write a message first.', 'error');
+    } elseif (mb_strlen($body) > 1000) {
+        flash('Message is too long (max 1000 characters).', 'error');
     } else {
         $stmt = $conn->prepare(
             'INSERT INTO messages (team_id, user_id, channel, body) VALUES (?, ?, ?, ?)'
@@ -200,17 +202,10 @@ page_header('Chat · ' . $team['name'], $user);
             <input type="hidden" name="team" value="<?= $teamId ?>">
             <input type="hidden" name="channel" value="<?= e($channel) ?>">
             <label class="sr-only" for="msg">Message</label>
-            <input type="text" id="msg" name="body" required placeholder="Write a message...">
+            <input type="text" id="msg" name="body" required maxlength="1000" placeholder="Write a message...">
             <button type="submit">Send</button>
         </form>
     </section>
 </div>
-
-<script>
-(function () {
-    var feed = document.getElementById('feed');
-    if (feed) { feed.scrollTop = feed.scrollHeight; }
-}());
-</script>
 
 <?php page_footer(); ?>

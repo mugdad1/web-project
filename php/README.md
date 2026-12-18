@@ -22,6 +22,9 @@ uses `mysqli` too.
 
 The site works like a small ClickUp:
 
+- **Home notifications** — in-app updates for team invites, task assignments,
+  status/progress changes and task notes, with read/unread controls.
+
 - **Every account can own several teams.** The creator is that team's admin.
 - **A team admin** adds members by email, removes regular members, and
   creates, edits or deletes the team's tasks. Only the **team owner** (the
@@ -80,10 +83,11 @@ php -S 127.0.0.1:8080
 | Page | What it does |
 |---|---|
 | `index.php` | Public landing page |
-| `home.php` | Signed-in home: my tasks across teams, my progress, my teams |
+| `home.php` | Signed-in home: notifications, my tasks across teams, my progress, my teams |
+| `notification.php` | Marks a notification read and opens its link |
 | `teams.php` | My teams hub; create or open a team |
 | `team.php?id=…` | Team members, roles, add/remove, leave, delete |
-| `dashboard.php?team=…` | One team's completion pie, task cards and table |
+| `dashboard.php?team=…` | One team's completion pie, per-member completion, task cards and table |
 | `crud.php?team=…` | Team task board (admin: all tasks; member: own tasks) |
 | `crud.php` | “My tasks” across every team I belong to |
 | `task.php?id=…` | Task details, status/priority/progress, notes |
@@ -139,7 +143,8 @@ on every request, use it over HTTPS or a trusted network.
 - `index.php` — public landing page at `/`
 - `css/style.css` — the project stylesheet
 - `css/app.css` — small additions for the PHP pages
-- `schema.sql` — users, password_resets, teams, team_members, tasks, notes, messages
+- `js/app.js` — shared vanilla JavaScript (theme, avatar menu, chat polling, form validation, search)
+- `schema.sql` — users, password_resets, teams, team_members, tasks, notes, messages, notifications
 - `install.php` — create tables, upgrade older tables + seed
 - `crud.php` — team task insert / update / delete / select / dates
 - `home.php`, `dashboard.php`, `task.php`, `new_task.php` — task views

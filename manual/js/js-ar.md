@@ -1,171 +1,93 @@
 # دليل JavaScript — موقع إدارة المشاريع
 
-طبقة JavaScript هي **ملف واحد مشترك، `js/app.js`**، مرتبط بكل صفحة. بدون إطار
-عمل، بدون مجمّع (bundler)، بدون npm — JavaScript متصفح خالص.
-
-الملف مغلّف في دالة واحدة حتى لا يتسرب شيء إلى النطاق العام:
+طبقة JavaScript هي **ملف واحد مشترك، `php/js/app.js`**، يُحمَّل بوسمة `defer`
+من `layout.php` (الصفحات المسجّلة وصفحات الدخول) و`index.php`. بدون إطار عمل،
+بدون مجمّع (bundler)، بدون npm — JavaScript متصفح خالص.
 
 ```js
 (function () {
-    // كل المساعدات والميزات هنا
+    "use strict";
+    // المساعدات والميزات هنا
     document.addEventListener("DOMContentLoaded", function () {
         // ابدأ كل شيء
     });
 }());
 ```
 
-تطبيق PHP لا يعتمد على هذا الملف في سلوكه الحقيقي — الخادم يملك البيانات.
-`app.js` يجعل **صفحات M2 الثابتة** حيّة ويضيف تفاعلات صغيرة على صفحات PHP.
+تطبيق PHP يملك كل البيانات والتحقق والصلاحيات على الخادم. `app.js` يحسّن
+الواجهة فقط؛ وإذا فشل تحميله يبقى الموقع يعمل.
 
 ---
 
-## 1. مساعدان مستخدمان في كل مكان
+## 1. المساعدات
 
 ```js
-function $(selector, root)  // أول تطابق  (مثل querySelector)
-function $$(selector, root) // كل التطابقات  (مثل querySelectorAll، كمصفوفة)
+function $(selector, root)   // أول تطابق (querySelector)
+function $$(selector, root)  // كل التطابقات كمصفوفة حقيقية
 ```
 
-كل شيء آخر مبني عليهما، فلا يكرر الملف `document.querySelector`.
+كل دالة ميزة تتحقق أولًا من وجود العناصر التي تحتاجها، لذلك يمكن تشغيلها في
+كل صفحة بأمان.
 
 ---
 
-## 2. ماذا تفعل كل ميزة
+## 2. الميزات
 
-| الميزة | الدوال الرئيسية | أين تراها |
+| الميزة | الدوال | أين تراها |
 |---|---|---|
-| تمييز رابط التنقل النشط | `markCurrentPage()` | كل صفحة |
-| التحقق من النماذج قبل الإرسال | `wireForms()`، `validateField()`، `showError()`، `clearError()` | تسجيل الدخول / الإنشاء / النماذج |
-| رسم أشرطة التقدم من صفوف الجدول | `buildProgressBars()` | لوحة المعلومات، الملف الشخصي |
-| إعادة حساب الأرقام الإحصائية | `updateDashboardStats()` | لوحة المعلومات |
-| رسم دائرة الإنجاز | `buildProjectPie()` | لوحة المعلومات |
-| تبديل قراءة/عدم قراءة الإشعار | `wireNotifications()` | الرئيسية |
-| دردشة تجريبية + إرسال | `renderFeed()`، `wireChat()` | الدردشة |
-| تبديل قنوات الدردشة | `wireChannels()` | الدردشة |
-| معاينة حية للملف الشخصي | `wireProfilePreview()` | تعديل الملف |
-| ملء صفحة المهمة من `?task=…` | `fillTaskFromQuery()` | تفاصيل المهمة |
-| تذكّر أولوية المهمة | `readTaskPriorities()`، `applyStoredPriorities()`، `wireTaskPriority()` | بطاقات المهام |
-| تذكّر حالة المهمة | `readTaskStatuses()`، `applyStoredStatuses()`، `wireTaskStatus()` | بطاقات المهام |
-| تذكّر تقدم المهمة | `readTaskProgress()`، `applyStoredProgress()` | لوحة المعلومات |
-| زر الإنهاء | `syncFinishButton()`، `wireTaskFinish()` | تفاصيل المهمة |
-| الملاحظات: إضافة، تعديل، حذف | `wireNotes()`، `renderTaskNotes()`، `startNoteEdit()` | تفاصيل المهمة |
-| مفتاح Admin / Member التجريبي | `readRole()`، `applyRole()`، `wireRoleSwitch()` | الرئيسية، فريق جديد |
-| تعديل/إضافة قائمة الأعضاء | `wireMemberList()`، `fillMemberItem()`، `startMemberEdit()` | الرئيسية |
-| نافذة إسناد المهام | `readAssignments()`، `openAssignDialog()`، `saveAssignments()`، `wireAssignDialog()` | الرئيسية |
-| لوحات الرئيسية (نماذج المهام والأعضاء) | `wireHomePanels()` | الرئيسية |
-| السمة الفاتحة/الداكنة | `readTheme()`، `applyTheme()`، `wireThemeSwitch()` | الإعدادات، الشريط العلوي |
-| مرشحات المهام والبحث | `applyTaskFilters()`، `wireTaskScope()`، `searchTaskEntries()`، `wireTaskSearchBox()` | لوحة المعلومات، المهام |
-| قائمة الصورة الرمزية | `wireAvatarMenu()` | كل صفحة بعد الدخول |
-| بطاقات الأولوية + مربعات اختيار المهام | `wirePriorityCards()`، `wireTaskChecks()`، `setRowCompletion()` | لوحة المعلومات |
+| السمة الفاتحة/الداكنة محفوظة في `localStorage` (`pm-theme`) | `readTheme()`، `applyTheme()`، `wireThemeSwitch()` | الإعدادات وكل صفحة |
+| قائمة الحساب في الشريط العلوي (نقر، نقر خارجي، Escape) | `wireAvatarMenu()` | كل صفحة بعد الدخول |
+| تحديث الدردشة كل 4 ثوانٍ مع تثبيت التمرير قرب الأسفل | `wireChatPolling()` | الدردشة |
+| التحقق من النماذج في المتصفح مع رسائل inline وفحص تطابق كلمتي المرور | `wireFormValidation()`، `validationMessage()`، `showFieldError()`، `clearFieldError()` | كل نماذج POST |
+| تأكيد قبل الحذف/المغادرة بدون `onsubmit` مضمّن | `wireConfirmForms()` عبر `data-confirm` | أزرار الحذف/المغادرة/الإزالة |
+| ترشيح فوري لبحث المهام | `wireTaskSearch()` | لوحة المهام (`crud.php`) |
+| تحريك أشرطة التقدم إلى العرض الذي حدده الخادم | `wireProgressAnimation()` | الرئيسية، لوحة المعلومات، الملف الشخصي، المهام |
+
+يبقى الخادم يتحقق من كل قيمة مرة أخرى بعد POST.
 
 ---
 
-## 3. كيف تُخزَّن البيانات التجريبية
+## 3. خطافات HTML
 
-لا تملك الصفحات الثابتة قاعدة بيانات، لذلك يحتفظ `app.js` بحالة العرض في
-`localStorage`. كل مفتاح مسبوق بـ`pm-`:
+- `data-theme-btn="light|dark"` — أزرار السمة في الإعدادات.
+- `data-confirm="الرسالة"` — يسأل `window.confirm()` قبل إرسال النموذج.
+- `table[data-task-table]` + `form.task-search input[name="q"]` — ترشيح فوري
+  للمهام في لوحة المهام.
+- `#avatar-btn` / `#avatar-dropdown` — قائمة الحساب في الشريط العلوي.
+- `#feed` — محتوى الدردشة الذي يحدّثه `app.js` كل 4 ثوانٍ.
+- `#theme-label` — نص السمة الحالية في الإعدادات.
 
-| المفتاح | ما يخزنه |
-|---|---|
-| `pm-task-priority` | معرّف المهمة → Low / Medium / High |
-| `pm-task-status` | معرّف المهمة → Todo / Working / Done |
-| `pm-task-progress` | معرّف المهمة → 0–100 |
-| `pm-task-notes` | عنوان المهمة → قائمة الملاحظات |
-| `pm-task-assignee` | عنوان المهمة → اسم العضو |
-| `pm-demo-role` | `admin` أو `member` |
-| `pm-demo-user` | اسم العرض التجريبي |
-| `pm-theme` | `light` أو `dark` |
-
-**هذه بيانات تجريبية محلية في المتصفح، وليست قاعدة البيانات الحقيقية.** مسح
-بيانات الموقع يعيدها. تطبيق PHP في `php/` يخزّن كل شيء في MariaDB بدلًا من ذلك.
+في `<head>` سكربت مضمّن صغير يطبّق السمة المحفوظة قبل الرسم، لمنع وميض الوضع
+الفاتح عند استخدام الوضع الداكن.
 
 ---
 
-## 4. مفتاح الدور التجريبي ليس أمانًا
+## 4. القواعد
 
-تحتوي `home.html` و`new-team.html` على مفتاح **Admin / Member**. يخفي
-`app.js` كل عنصر يحمل `[data-admin-only]` عندما يكون الدور التجريبي member:
-
-```html
-<div data-admin-only>…يراه المدير التجريبي فقط…</div>
-```
-
-هذا **نموذج واجهة فقط**. أي شخص يستطيع تغييره من DevTools، لذلك يجب ألا يُعامل
-أبدًا كتحكم في الصلاحيات. تطبيق PHP يتحقق من الدور الحقيقي على الخادم
-(`team_access()`، `can_manage_team()`، `can_own_team()`).
+- **لا معالجات أحداث مضمّنة** (`onclick`، `onsubmit`)؛ استخدم سمات `data-*`
+  ومستمعي الأحداث في `app.js`.
+- **تحقق من وجود العناصر** قبل إضافة المستمعين.
+- **لا تثق بفحوصات المتصفح للأمان** — الصلاحيات تُفحص مرة أخرى على خادم PHP
+  (`team_access()`، `can_manage_team()`، `can_own_team()`).
+- **لا أسرار في `localStorage`** — المفتاح الوحيد المستخدم هو `pm-theme`.
+- أبقِ الدوال صغيرة ومسماة بما تفعله.
 
 ---
 
-## 5. السمة
-
-تستخدم `settings.html` والشريط العلوي في PHP السمة
-`[data-theme-btn="light|dark"]`.
-
-```js
-function applyTheme() {
-    var theme = readTheme();                 // "pm-theme"
-    document.body.setAttribute("data-theme", theme);
-    // علّم الزر النشط
-}
-```
-
-يُحفظ الاختيار في `localStorage` ويُعاد تطبيقه في الصفحة التالية. كما يطبّقه
-هيكل PHP **قبل الرسم** بسكربت inline صغير، فلا يوجد وميض فاتح.
-
----
-
-## 6. ترتيب بدء التشغيل
-
-كل شيء يُربط داخل مستمع `DOMContentLoaded` واحد:
+## 5. ترتيب بدء التشغيل
 
 ```js
 document.addEventListener("DOMContentLoaded", function () {
-    markCurrentPage();
-    wireForms();
-    buildProgressBars();
-    applyStoredProgress();
-    applyDemoUser(readDemoUser());
-    applyStoredAssignments();
-    updateDashboardStats();
-    buildProjectPie();
-    wireNotifications();
-    wireChat();
-    wireChannels();
-    wireProfilePreview();
-    fillTaskFromQuery();
-    wireTaskStatus();
-    wireTaskFinish();
-    wireTaskPriority();
-    wireNotes();
-    wireRoleSwitch();
-    wireMemberList();
-    wireHomePanels();
-    wireAssignDialog();
+    applyTheme(readTheme());
     wireThemeSwitch();
-    wireTaskScope();
-    wireTaskSearchBox();
     wireAvatarMenu();
-    wirePriorityCards();
-    wireTaskChecks();
-    applyStoredPriorities();
-    applyStoredStatuses();
-    wireTaskLinks();
+    wireChatPolling();
+    wireFormValidation();
+    wireConfirmForms();
+    wireTaskSearch();
+    wireProgressAnimation();
 });
 ```
 
-الترتيب مهم عندما تقرأ ميزة شيئًا تكتبه أخرى. أضف الربط الجديد هنا ليعمل بعد
-وجود DOM.
-
----
-
-## 7. القواعد والأخطاء الشائعة
-
-- **لا `onclick` مضمّن في HTML.** أضف مستمعًا في `app.js` بدلًا منه.
-- **استخدم سمات `data-*` كخطافات**، مثل `data-task`، `data-channel`،
-  `data-admin-only`. لا تستخدم المعرّفات للسلوك.
-- **احمِ من العناصر المفقودة.** الدالة تعمل في كل صفحة، لذلك تبدأ معظمها بـ
-  `var el = $("#x"); if (!el) return;`.
-- **لا تثق أبدًا بالدور التجريبي.** فحوصات الخادم هي الأمان الحقيقي.
-- **`localStorage` لكل متصفح.** لا يتزامن بين الأجهزة ولا يعوّض قاعدة البيانات.
-- **لا تخزّن أسرارًا** (كلمات مرور، رموز) في `localStorage`.
-- أبقِ الدوال صغيرة ومسماة بما تفعله؛ الملف طويل أصلًا.
+يعمل `wireFormValidation()` قبل `wireConfirmForms()` حتى لا يظهر تأكيد لنموذج
+غير صالح.

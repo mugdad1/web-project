@@ -28,13 +28,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($name === '') {
         $errors[] = 'Team name is required.';
+    } elseif (mb_strlen($name) > 120) {
+        $errors[] = 'Team name is too long (max 120 characters).';
     }
 
     $member = null;
 
     if ($memberEmail !== '') {
-        if (!filter_var($memberEmail, FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($memberEmail, FILTER_VALIDATE_EMAIL) || mb_strlen($memberEmail) > 190) {
             $errors[] = 'Enter a valid member email, or leave it empty.';
+        } elseif ($memberEmail === strtolower((string) $user['email'])) {
+            $errors[] = 'You are already the team owner; leave the member field empty.';
         } else {
             $stmt = $conn->prepare(
                 'SELECT id, first_name, last_name, email FROM users WHERE email = ? LIMIT 1'
@@ -82,6 +86,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Tell the person who was added at creation time.
             if ($member !== null) {
+                notify_user(
+                    $conn,
+                    (int) $member['id'],
+                    user_full_name($user) . ' added you to the team "' . $name . '".',
+                    'team.php?id=' . $teamId
+                );
+
                 try {
                     send_mail(
                         (string) $member['email'],
@@ -123,12 +134,12 @@ page_header('New Team', $user);
         <?= csrf_field() ?>
 
         <label for="name">Team Name *</label>
-        <input type="text" id="name" name="name" required
+        <input type="text" id="name" name="name" required maxlength="120"
                placeholder="e.g. Team Alpha"
                value="<?= e($_POST['name'] ?? '') ?>">
 
         <label for="member_email">Add a member (optional)</label>
-        <input type="email" id="member_email" name="member_email"
+        <input type="email" id="member_email" name="member_email" maxlength="190"
                placeholder="name@email.com"
                value="<?= e($_POST['member_email'] ?? '') ?>">
 

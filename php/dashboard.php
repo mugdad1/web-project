@@ -269,6 +269,28 @@ $pie = $total > 0
         . 'var(--border) ' . ($doneDeg + $progressDeg) . 'deg 360deg)'
     : 'conic-gradient(var(--border) 0deg 360deg)';
 
+$stmt = $conn->prepare(
+    'SELECT u.id, u.first_name, u.last_name, tm.role,
+            COUNT(i.id) AS assigned,
+            COALESCE(SUM(i.status = "done"), 0) AS done
+     FROM team_members tm
+     JOIN users u ON u.id = tm.user_id
+     LEFT JOIN items i ON i.team_id = tm.team_id AND i.assignee_id = tm.user_id
+     WHERE tm.team_id = ?
+     GROUP BY u.id, u.first_name, u.last_name, tm.role
+     ORDER BY u.first_name, u.last_name'
+);
+$stmt->bind_param('i', $teamId);
+$stmt->execute();
+$memberStats = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+$stmt = $conn->prepare(
+    'SELECT COUNT(*) AS c FROM items WHERE team_id = ? AND assignee_id IS NULL'
+);
+$stmt->bind_param('i', $teamId);
+$stmt->execute();
+$unassignedCount = (int) ($stmt->get_result()->fetch_assoc()['c'] ?? 0);
+
 page_header('Dashboard · ' . $team['name'], $user);
 ?>
 
@@ -314,6 +336,61 @@ page_header('Dashboard · ' . $team['name'], $user);
             <li><span class="legend-dot todo"></span>To do <strong><?= $counts['todo'] ?></strong></li>
         </ul>
     </div>
+</section>
+
+<section class="card" aria-labelledby="member-completion-heading" style="margin-bottom:18px">
+    <div class="card-head">
+        <h3 id="member-completion-heading">Completion by member</h3>
+    </div>
+    <?php if ($memberStats === []): ?>
+        <p class="empty">No members in this team yet.</p>
+    <?php else: ?>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Role</th>
+                        <th>Assigned</th>
+                        <th>Done</th>
+                        <th>Completion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($memberStats as $member): ?>
+                        <?php
+                        $assigned = (int) $member['assigned'];
+                        $memberDone = (int) $member['done'];
+                        $memberPct = $assigned > 0
+                            ? (int) round($memberDone / $assigned * 100)
+                            : 0;
+                        ?>
+                        <tr>
+                            <td><?= e(trim($member['first_name'] . ' ' . $member['last_name'])) ?></td>
+                            <td><span class="tag"><?= e($member['role']) ?></span></td>
+                            <td><?= $assigned ?></td>
+                            <td><?= $memberDone ?></td>
+                            <td>
+                                <div class="progress">
+                                    <div class="progress-track">
+                                        <div class="progress-fill <?= $memberPct >= 100 ? 'is-done' : '' ?>"
+                                             style="width: <?= $memberPct ?>%"></div>
+                                    </div>
+                                    <span class="progress-value"><?= $memberPct ?>%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php if ($unassignedCount > 0): ?>
+            <p class="muted">
+                <?= $unassignedCount ?> unassigned
+                task<?= $unassignedCount === 1 ? '' : 's' ?> not included in member rates.
+            </p>
+        <?php endif; ?>
+    <?php endif; ?>
 </section>
 
 <section aria-labelledby="dash-tasks-heading">

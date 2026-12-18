@@ -1,0 +1,3 @@
+<FilesMatch "\.(md|sql|log)$">
+    Require all denied
+</FilesMatch>

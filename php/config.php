@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 // Override any of these with environment variables. The helper treats an
 // empty value as a real value, so DB_PASS="" can mean "no password" (used on
 // the server, where MySQL accepts the unix socket instead).

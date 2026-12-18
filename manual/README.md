@@ -10,7 +10,7 @@ Every guide has an Arabic version alongside it.
 |---|---|---|---|
 | [`html/html.md`](html/html.md) | [`html/html-ar.md`](html/html-ar.md) | HTML (M1) | Every page's structure, site flow, forms, navigation |
 | [`css/css.md`](css/css.md) | [`css/css-ar.md`](css/css-ar.md) | CSS (M2) | Design tokens, both page shells, components, dark theme, responsive rules |
-| [`js/js.md`](js/js.md) | [`js/js-ar.md`](js/js-ar.md) | JavaScript (M3) | `js/app.js`: helpers, features, `localStorage` keys, start-up order |
+| [`js/js.md`](js/js.md) | [`js/js-ar.md`](js/js-ar.md) | JavaScript (M3 + app) | `php/js/app.js`: theme, avatar menu, chat polling, validation, search |
 | [`php/php.md`](php/php.md) | [`php/php-ar.md`](php/php-ar.md) | PHP + database (M4) | Stack, request flow, auth, permissions, data model, email, admin, testing |
 
 Per-page Arabic notes are under [`html/pages/ar/`](html/pages/ar/).
@@ -19,10 +19,9 @@ Per-page Arabic notes are under [`html/pages/ar/`](html/pages/ar/).
 
 | Path | What |
 |---|---|
-| repo root (`*.html`) | the static M1–M3 pages, kept for reference |
-| `css/style.css`, `js/app.js` | the shared static stylesheet and script |
-| `php/` | the final PHP + MariaDB application (was `m4/`) |
-| `php/css/style.css`, `php/css/app.css` | the app's stylesheet (final green theme) |
+| `php/` | the final PHP + MariaDB application |
+| `php/css/style.css`, `php/css/app.css` | the app's stylesheets (final green theme) |
+| `php/js/app.js` | the shared browser JavaScript |
 | `php/schema.sql` | the database schema |
 | `php/install.php` | creates tables, runs migrations, seeds the admin |
 

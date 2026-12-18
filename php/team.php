@@ -55,6 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($name === '') {
             flash('Team name is required.', 'error');
+        } elseif (mb_strlen($name) > 120) {
+            flash('Team name is too long (max 120 characters).', 'error');
         } else {
             $stmt = $conn->prepare('UPDATE teams SET name = ? WHERE id = ?');
             $stmt->bind_param('si', $name, $teamId);
@@ -78,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $role = 'member';
         }
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
             flash('Enter a valid email address.', 'error');
         } else {
             $stmt = $conn->prepare(
@@ -100,6 +102,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
                 $stmt->bind_param('iis', $teamId, $memberId, $role);
                 $stmt->execute();
+
+                notify_user(
+                    $conn,
+                    $memberId,
+                    user_full_name($user) . ' added you to the team "' . $team['name'] . '".',
+                    'team.php?id=' . $teamId
+                );
 
                 // Tell the new member by email.
                 try {
@@ -156,6 +165,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $stmt->bind_param('sii', $role, $teamId, $memberId);
             $stmt->execute();
+
+            if ($memberId !== $userId && $current !== $role) {
+                notify_user(
+                    $conn,
+                    $memberId,
+                    user_full_name($user) . ' changed your role in "' . $team['name']
+                        . '" to ' . $role . '.',
+                    'team.php?id=' . $teamId
+                );
+            }
+
             flash('Member role updated.');
         }
 
@@ -168,6 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($memberId === $userId) {
             // Removing yourself is "leave", which also emails the admins.
+            flash('Use Leave team to remove yourself.', 'error');
             redirect('team.php?id=' . $teamId);
         }
 
@@ -183,6 +204,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $stmt->bind_param('ii', $teamId, $memberId);
             $stmt->execute();
+
+            $stmt = $conn->prepare(
+                'UPDATE items SET assignee_id = NULL, assignee = NULL
+                 WHERE team_id = ? AND assignee_id = ?'
+            );
+            $stmt->bind_param('ii', $teamId, $memberId);
+            $stmt->execute();
+
             flash('Member removed from the team.');
         }
 
@@ -206,6 +235,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $conn->prepare(
                 'DELETE FROM team_members WHERE team_id = ? AND user_id = ?'
+            );
+            $stmt->bind_param('ii', $teamId, $userId);
+            $stmt->execute();
+
+            $stmt = $conn->prepare(
+                'UPDATE items SET assignee_id = NULL, assignee = NULL
+                 WHERE team_id = ? AND assignee_id = ?'
             );
             $stmt->bind_param('ii', $teamId, $userId);
             $stmt->execute();
@@ -338,7 +374,7 @@ page_header('Team · ' . $team['name'], $user);
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="rename">
         <label class="sr-only" for="team-name">Team name</label>
-        <input type="text" id="team-name" name="name" required
+        <input type="text" id="team-name" name="name" required maxlength="120"
                value="<?= e($team['name']) ?>">
         <button class="btn" type="submit">Rename team</button>
     </form>
@@ -376,7 +412,7 @@ page_header('Team · ' . $team['name'], $user);
                         </td>
                         <td><?= e($member['email']) ?></td>
                         <td>
-                            <?php if ($isOwner): ?>
+                            <?php if ($isOwner && !$isOwnerMember): ?>
                                 <form class="inline-form" method="post"
                                       action="team.php?id=<?= $teamId ?>">
                                     <?= csrf_field() ?>
@@ -403,7 +439,7 @@ page_header('Team · ' . $team['name'], $user);
                                     <span class="muted">Last admin</span>
                                 <?php else: ?>
                                     <form method="post" action="team.php?id=<?= $teamId ?>"
-                                          onsubmit="return confirm('Remove this member from the team?');">
+                                          data-confirm="Remove this member from the team?">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="remove_member">
                                         <input type="hidden" name="user_id" value="<?= $memberId ?>">
@@ -499,7 +535,7 @@ page_header('Team · ' . $team['name'], $user);
 
     <?php if ($myRole !== null): ?>
         <form method="post" action="team.php?id=<?= $teamId ?>"
-              onsubmit="return confirm('Leave this team? The admin will be emailed.');">
+              data-confirm="Leave this team? The admin will be emailed.">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="leave">
             <button class="btn btn-secondary" type="submit">Leave team</button>
@@ -508,7 +544,7 @@ page_header('Team · ' . $team['name'], $user);
 
     <?php if ($isOwner): ?>
         <form method="post" action="team.php?id=<?= $teamId ?>"
-              onsubmit="return confirm('Delete this team for everyone? This cannot be undone.');">
+              data-confirm="Delete this team for everyone? This cannot be undone.">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="delete">
             <button class="btn btn-danger" type="submit">Delete team</button>

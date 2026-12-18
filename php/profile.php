@@ -14,9 +14,12 @@ $conn = db();
 $userId = (int) $user['id'];
 
 $stmt = $conn->prepare(
-    'SELECT id, team_id, status, progress FROM items WHERE assignee_id = ?'
+    'SELECT i.id, i.team_id, i.status, i.progress
+     FROM items i
+     JOIN team_members tm ON tm.team_id = i.team_id AND tm.user_id = ?
+     WHERE i.assignee_id = ?'
 );
-$stmt->bind_param('i', $userId);
+$stmt->bind_param('ii', $userId, $userId);
 $stmt->execute();
 $myTasks = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 

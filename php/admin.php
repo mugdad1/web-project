@@ -143,7 +143,7 @@ page_header('Admin · all stored data', $user, false);
                     <td><?= (int) $u['id'] ?></td>
                     <td><?= e($u['first_name'] . ' ' . $u['last_name']) ?></td>
                     <td><?= e($u['email']) ?></td>
-                    <td><?= $u['major'] === null ? '—' : e($u['major']) ?></td>
+                    <td><?= $u['major'] === null || $u['major'] === '' ? '—' : e(major_label($u['major'])) ?></td>
                     <td><span class="pill <?= e($u['role']) ?>"><?= e($u['role']) ?></span></td>
                     <td><?= e($u['created_at']) ?></td>
                 </tr>

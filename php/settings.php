@@ -95,34 +95,4 @@ page_header('Settings', $user);
     </form>
 </section>
 
-<script>
-(function () {
-    var key = 'pm-theme';
-    var buttons = document.querySelectorAll('[data-theme-btn]');
-    var label = document.getElementById('theme-label');
-
-    function apply(theme) {
-        document.body.setAttribute('data-theme', theme);
-        if (label) { label.textContent = theme === 'dark' ? 'Dark' : 'Light'; }
-
-        buttons.forEach(function (button) {
-            var active = button.getAttribute('data-theme-btn') === theme;
-            button.classList.toggle('is-active', active);
-            button.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-    }
-
-    var saved = localStorage.getItem(key);
-    apply(saved === 'dark' ? 'dark' : 'light');
-
-    buttons.forEach(function (button) {
-        button.addEventListener('click', function () {
-            var theme = button.getAttribute('data-theme-btn');
-            localStorage.setItem(key, theme);
-            apply(theme);
-        });
-    });
-}());
-</script>
-
 <?php page_footer(); ?>

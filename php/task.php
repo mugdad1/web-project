@@ -14,6 +14,7 @@ require __DIR__ . '/layout.php';
 $user = require_login();
 $conn = db();
 $userId = (int) $user['id'];
+$actorName = user_full_name($user);
 
 $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 
@@ -55,13 +56,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $status = post('status');
 
         if (in_array($status, ['todo', 'progress', 'done'], true)) {
-            $progress = $status === 'done' ? 100 : ($status === 'todo' ? 0 : max(1, min(99, (int) ($task['progress'] ?? 50))));
+            $progress = task_status_progress($status, (int) ($task['progress'] ?? 0));
 
             $stmt = $conn->prepare('UPDATE items SET status = ?, progress = ? WHERE id = ?');
             $stmt->bind_param('sii', $status, $progress, $id);
             $stmt->execute();
 
+            notify_task_progress(
+                $conn,
+                $task,
+                $userId,
+                $actorName,
+                'changed the status to ' . task_status_label($status) . ' for'
+            );
+
             flash('Status updated.');
+        } else {
+            flash('Choose a valid status.', 'error');
         }
     } elseif ($action === 'priority' && $canManage) {
         $priority = post('priority');
@@ -72,11 +83,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute();
 
             flash('Priority updated.');
+        } else {
+            flash('Choose a valid priority.', 'error');
         }
     } elseif ($action === 'finish' && $canWork) {
         $stmt = $conn->prepare("UPDATE items SET status = 'done', progress = 100 WHERE id = ?");
         $stmt->bind_param('i', $id);
         $stmt->execute();
+
+        notify_task_progress($conn, $task, $userId, $actorName, 'completed');
 
         flash('Task finished.');
     } elseif ($action === 'progress' && $canWork) {
@@ -86,6 +101,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $conn->prepare('UPDATE items SET progress = ?, status = ? WHERE id = ?');
         $stmt->bind_param('isi', $value, $newStatus, $id);
         $stmt->execute();
+
+        notify_task_progress(
+            $conn,
+            $task,
+            $userId,
+            $actorName,
+            'updated progress to ' . $value . '% on'
+        );
 
         flash('Progress updated to ' . $value . '%.');
     } elseif ($action === 'assignee' && $canManage) {
@@ -116,18 +139,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bind_param('sii', $assigneeName, $assigneeValue, $id);
         $stmt->execute();
 
+        if (
+            $assigneeValue !== null
+            && (int) $assigneeValue !== $userId
+            && (int) $assigneeValue !== (int) ($task['assignee_id'] ?? 0)
+        ) {
+            notify_user(
+                $conn,
+                (int) $assigneeValue,
+                $actorName . ' assigned you the task "' . (string) ($task['name'] ?? '')
+                    . '" in "' . (string) ($task['team_name'] ?? 'the team') . '".',
+                'task.php?id=' . $id
+            );
+        }
+
         flash($assigneeId > 0 ? 'Task assigned to ' . $assigneeName . '.' : 'Task is now unassigned.');
     } elseif ($action === 'note') {
         $body = post('body');
 
         if ($body === '') {
             flash('Write something before adding a note.', 'error');
+        } elseif (mb_strlen($body) > 2000) {
+            flash('Note is too long (max 2000 characters).', 'error');
         } else {
             $stmt = $conn->prepare(
                 'INSERT INTO task_notes (item_id, user_id, body) VALUES (?, ?, ?)'
             );
             $stmt->bind_param('iis', $id, $userId, $body);
             $stmt->execute();
+
+            notify_task_note($conn, $task, $userId, $actorName);
 
             flash('Note added.');
         }
@@ -330,7 +371,7 @@ page_header('Task details', $user);
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="note">
         <label for="note-text">Add a note</label>
-        <textarea id="note-text" name="body" rows="3" required
+        <textarea id="note-text" name="body" rows="3" required maxlength="2000"
                   placeholder="Write an update for this task..."></textarea>
         <div class="form-actions">
             <button class="btn" type="submit">Add note</button>

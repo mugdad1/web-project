@@ -27,15 +27,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($firstName === '') {
         $errors[] = 'First name is required.';
+    } elseif (mb_strlen($firstName) > 80) {
+        $errors[] = 'First name is too long (max 80 characters).';
     }
     if ($lastName === '') {
         $errors[] = 'Last name is required.';
+    } elseif (mb_strlen($lastName) > 80) {
+        $errors[] = 'Last name is too long (max 80 characters).';
     }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
         $errors[] = 'Enter a valid email address.';
     }
     if (strlen($password) < 8) {
         $errors[] = 'Password must be at least 8 characters.';
+    }
+    if (!in_array($major, ['cs', 'cn', 'cis', 'ce'], true)) {
+        $errors[] = 'Choose a valid major.';
     }
 
     if ($errors === []) {
@@ -86,15 +93,15 @@ page_header('Sign up');
         <?= csrf_field() ?>
 
         <label for="first_name">First name *</label>
-        <input type="text" id="first_name" name="first_name" required
+        <input type="text" id="first_name" name="first_name" required maxlength="80"
                value="<?= e($_POST['first_name'] ?? '') ?>">
 
         <label for="last_name">Last name *</label>
-        <input type="text" id="last_name" name="last_name" required
+        <input type="text" id="last_name" name="last_name" required maxlength="80"
                value="<?= e($_POST['last_name'] ?? '') ?>">
 
         <label for="email">Email *</label>
-        <input type="email" id="email" name="email" required
+        <input type="email" id="email" name="email" required maxlength="190"
                value="<?= e($_POST['email'] ?? '') ?>">
 
         <label for="password">Password * (8+ characters)</label>
@@ -102,10 +109,23 @@ page_header('Sign up');
 
         <label for="major">Major</label>
         <select id="major" name="major">
-            <option value="cs">Computer Science</option>
-            <option value="cn">Computer Networks</option>
-            <option value="cis">Computer Information Systems</option>
-            <option value="ce">Computer Engineering</option>
+            <?php
+            $majors = [
+                'cs' => 'Computer Science',
+                'cn' => 'Computer Networks',
+                'cis' => 'Computer Information Systems',
+                'ce' => 'Computer Engineering',
+            ];
+            $selectedMajor = (string) ($_POST['major'] ?? 'cs');
+            if (!isset($majors[$selectedMajor])) {
+                $selectedMajor = 'cs';
+            }
+            ?>
+            <?php foreach ($majors as $value => $label): ?>
+                <option value="<?= e($value) ?>" <?= $selectedMajor === $value ? 'selected' : '' ?>>
+                    <?= e($label) ?>
+                </option>
+            <?php endforeach; ?>
         </select>
 
         <button type="submit">Create account</button>

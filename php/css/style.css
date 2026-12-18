@@ -1779,6 +1779,11 @@ body.landing-page header {
     z-index: 1;
 }
 
+.landing-copy {
+    min-width: 0;
+    max-width: 62ch;
+}
+
 .landing-hero h2 {
     margin: 6px 0 12px;
     font-size: clamp(1.9rem, 4.5vw, 3rem);

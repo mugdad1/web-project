@@ -1,174 +1,94 @@
 # JavaScript Guide — Project Management Site
 
-The JavaScript layer is **one shared file, `js/app.js`**, linked from every
-page. No framework, no bundler, no npm — plain browser JavaScript.
-
-It is wrapped in one function so nothing leaks into the global scope:
+The JavaScript layer is **one shared file, `php/js/app.js`**, loaded with
+`defer` by `layout.php` (signed-in + auth pages) and `index.php`. No framework,
+no bundler, no npm — plain browser JavaScript.
 
 ```js
 (function () {
-    // all helpers and features live here
+    "use strict";
+    // helpers + features live here
     document.addEventListener("DOMContentLoaded", function () {
         // start everything
     });
 }());
 ```
 
-The PHP app does not depend on this file for its real behaviour — the server
-owns the data. `app.js` makes the **static M2 pages** feel alive and adds small
-interactions on the PHP pages.
+The PHP application owns all data, validation and permissions on the server.
+`app.js` only improves the interface; if it fails to load, the site still works.
 
 ---
 
-## 1. Two helpers used everywhere
+## 1. Helpers
 
 ```js
-function $(selector, root)  // first match  (like querySelector)
-function $$(selector, root) // all matches  (like querySelectorAll, as an array)
+function $(selector, root)   // first match (querySelector)
+function $$(selector, root)  // every match as a real array
 ```
 
-Everything else is built from these, so the file never repeats
-`document.querySelector`.
+All feature functions start by checking that the elements they need exist, so
+they are safe to run on every page.
 
 ---
 
-## 2. What each feature does
+## 2. Features
 
-| Feature | Main functions | Where you see it |
+| Feature | Functions | Where you see it |
 |---|---|---|
-| Mark the active nav link | `markCurrentPage()` | every page |
-| Validate forms before submit | `wireForms()`, `validateField()`, `showError()`, `clearError()` | sign up / sign in / forms |
-| Draw progress bars from table rows | `buildProgressBars()` | dashboard, profile |
-| Recalculate stat numbers | `updateDashboardStats()` | dashboard |
-| Draw the completion pie | `buildProjectPie()` | dashboard |
-| Notification read/unread toggle | `wireNotifications()` | home |
-| Demo chat feed + send | `renderFeed()`, `wireChat()` | chat |
-| Switch chat channels | `wireChannels()` | chat |
-| Live profile preview | `wireProfilePreview()` | edit profile |
-| Fill the task page from `?task=…` | `fillTaskFromQuery()` | task details |
-| Remember task priority | `readTaskPriorities()`, `applyStoredPriorities()`, `wireTaskPriority()` | task cards |
-| Remember task status | `readTaskStatuses()`, `applyStoredStatuses()`, `wireTaskStatus()` | task cards |
-| Remember task progress | `readTaskProgress()`, `applyStoredProgress()` | dashboard |
-| Finish button | `syncFinishButton()`, `wireTaskFinish()` | task details |
-| Notes: add, edit, delete | `wireNotes()`, `renderTaskNotes()`, `startNoteEdit()` | task details |
-| Demo Admin / Member switch | `readRole()`, `applyRole()`, `wireRoleSwitch()` | home, new team |
-| Member list edit/add | `wireMemberList()`, `fillMemberItem()`, `startMemberEdit()` | home |
-| Assign tasks dialog | `readAssignments()`, `openAssignDialog()`, `saveAssignments()`, `wireAssignDialog()` | home |
-| Home panels (task + member forms) | `wireHomePanels()` | home |
-| Light / dark theme | `readTheme()`, `applyTheme()`, `wireThemeSwitch()` | settings, topbar |
-| Task filters and search | `applyTaskFilters()`, `wireTaskScope()`, `searchTaskEntries()`, `wireTaskSearchBox()` | dashboard, tasks |
-| Avatar dropdown | `wireAvatarMenu()` | every signed-in page |
-| Priority cards + task checkboxes | `wirePriorityCards()`, `wireTaskChecks()`, `setRowCompletion()` | dashboard |
+| Light / dark theme, saved in `localStorage` (`pm-theme`) | `readTheme()`, `applyTheme()`, `wireThemeSwitch()` | Settings + every page |
+| Account dropdown in the topbar (click, outside click, Escape) | `wireAvatarMenu()` | Every signed-in page |
+| Team chat refresh every 4 seconds, sticky scroll near the bottom | `wireChatPolling()` | Chat |
+| Client-side form validation with inline field messages + password match check | `wireFormValidation()`, `validationMessage()`, `showFieldError()`, `clearFieldError()` | Every POST form |
+| Confirmation prompts without inline `onsubmit` | `wireConfirmForms()` via `data-confirm` | Delete / leave / remove buttons |
+| Instant task search filter | `wireTaskSearch()` | Task board (`crud.php`) |
+| Progress bars animate to their server-rendered width | `wireProgressAnimation()` | Home, dashboard, profile, task pages |
+
+The server still validates every value again after POST.
 
 ---
 
-## 3. How the demo data is stored
+## 3. Markup hooks
 
-The static pages have no database, so `app.js` keeps the demo state in
-`localStorage`. Each key is namespaced with `pm-`:
+- `data-theme-btn="light|dark"` — theme buttons in Settings.
+- `data-confirm="Message"` — asks `window.confirm()` before submitting a form.
+- `table[data-task-table]` + `form.task-search input[name="q"]` — instant task
+  filtering on the task board.
+- `#avatar-btn` / `#avatar-dropdown` — topbar account menu.
+- `#feed` — chat message feed polled by `app.js`.
+- `#theme-label` — current theme label in Settings.
 
-| Key | What it stores |
-|---|---|
-| `pm-task-priority` | task id → Low / Medium / High |
-| `pm-task-status` | task id → Todo / Working / Done |
-| `pm-task-progress` | task id → 0–100 |
-| `pm-task-notes` | task title → list of notes |
-| `pm-task-assignee` | task title → member name |
-| `pm-demo-role` | `admin` or `member` |
-| `pm-demo-user` | the demo display name |
-| `pm-theme` | `light` or `dark` |
-
-**This is browser-local demo data, not the real database.** Clearing site data
-resets it. The PHP app in `php/` stores everything in MariaDB instead.
+The server-rendered layout also has a tiny inline script in `<head>` that
+applies the saved theme before paint, avoiding a light flash in dark mode.
 
 ---
 
-## 4. The demo role switch is not security
+## 4. Rules
 
-`home.html` and `new-team.html` have an **Admin / Member** switch. `app.js`
-hides every element marked `[data-admin-only]` when the demo role is member:
-
-```html
-<div data-admin-only>…only the demo admin sees this…</div>
-```
-
-This is a **UI mockup**. Anyone can change it in DevTools, so it must never be
-treated as permission control. The PHP app checks the real role on the server
-(`team_access()`, `can_manage_team()`, `can_own_team()`).
+- **No inline event handlers** (`onclick`, `onsubmit`); use `data-*` hooks and
+  listeners in `app.js`.
+- **Guard for missing elements** before adding listeners.
+- **Never trust client-side checks** for security — permissions are enforced
+  again on the PHP server (`team_access()`, `can_manage_team()`,
+  `can_own_team()`).
+- **No secrets in `localStorage`** — the only key used is `pm-theme`.
+- Keep functions small and named after what they do.
 
 ---
 
-## 5. Theme
-
-`settings.html` and the PHP topbar use `[data-theme-btn="light|dark"]`.
-
-```js
-function applyTheme() {
-    var theme = readTheme();                 // "pm-theme"
-    document.body.setAttribute("data-theme", theme);
-    // mark the active button
-}
-```
-
-The choice is saved in `localStorage` and re-applied on the next page. The PHP
-layout also applies it **before paint** with a tiny inline script, so there is
-no light flash.
-
----
-
-## 6. Start-up order
-
-Everything is wired inside one `DOMContentLoaded` listener:
+## 5. Start-up order
 
 ```js
 document.addEventListener("DOMContentLoaded", function () {
-    markCurrentPage();
-    wireForms();
-    buildProgressBars();
-    applyStoredProgress();
-    applyDemoUser(readDemoUser());
-    applyStoredAssignments();
-    updateDashboardStats();
-    buildProjectPie();
-    wireNotifications();
-    wireChat();
-    wireChannels();
-    wireProfilePreview();
-    fillTaskFromQuery();
-    wireTaskStatus();
-    wireTaskFinish();
-    wireTaskPriority();
-    wireNotes();
-    wireRoleSwitch();
-    wireMemberList();
-    wireHomePanels();
-    wireAssignDialog();
+    applyTheme(readTheme());
     wireThemeSwitch();
-    wireTaskScope();
-    wireTaskSearchBox();
     wireAvatarMenu();
-    wirePriorityCards();
-    wireTaskChecks();
-    applyStoredPriorities();
-    applyStoredStatuses();
-    wireTaskLinks();
+    wireChatPolling();
+    wireFormValidation();
+    wireConfirmForms();
+    wireTaskSearch();
+    wireProgressAnimation();
 });
 ```
 
-Order matters when one feature reads something another writes. Add new wiring
-here so it runs once the DOM exists.
-
----
-
-## 7. Rules and pitfalls
-
-- **No inline `onclick` in the markup.** Add a listener in `app.js` instead.
-- **Use `data-*` attributes as hooks**, e.g. `data-task`, `data-channel`,
-  `data-admin-only`. Do not use IDs for behaviour.
-- **Guard for missing elements.** A function runs on every page, so most start
-  with `var el = $("#x"); if (!el) return;`.
-- **Never trust the demo role.** Server-side checks are the real security.
-- **`localStorage` is per browser.** It does not sync between devices and does
-  not replace the database.
-- **Do not store secrets** (passwords, tokens) in `localStorage`.
-- Keep functions small and named after what they do; the file is already long.
+`wireFormValidation()` runs before `wireConfirmForms()` so an invalid form
+never shows a confirm dialog.

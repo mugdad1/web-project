@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+    http_response_code(404);
+    exit;
+}
+
 /**
  * Sends the reset link.
  *
@@ -11,6 +16,14 @@ declare(strict_types=1);
  * The SMTP conversation is written by hand with PHP streams so the project
  * needs no extra library: connect, EHLO, STARTTLS, AUTH LOGIN, DATA.
  */
+/** Remove CR/LF and control characters from a mail header value. */
+function mail_header_value(string $value): string
+{
+    $clean = preg_replace('/[\r\n\x00-\x1F\x7F]+/', ' ', $value);
+
+    return trim((string) $clean);
+}
+
 function send_reset_email(string $to, string $link): bool
 {
     $cfg = require __DIR__ . '/config.php';
@@ -75,6 +88,8 @@ function send_reset_email(string $to, string $link): bool
 function send_mail(string $to, string $subject, string $body): bool
 {
     $cfg = require __DIR__ . '/config.php';
+    $to = mail_header_value($to);
+    $subject = mail_header_value($subject);
 
     $storage = __DIR__ . '/storage';
     if (!is_dir($storage)) {
@@ -306,6 +321,8 @@ function smtp_message(
     string $subject,
     string $body
 ): string {
+    $subject = mail_header_value($subject);
+    $fromName = mail_header_value($fromName);
     $name = preg_match('/[^\x20-\x7E]/', $fromName) === 1
         ? '=?UTF-8?B?' . base64_encode($fromName) . '?='
         : '"' . str_replace('"', '\\"', $fromName) . '"';
