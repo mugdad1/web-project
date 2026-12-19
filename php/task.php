@@ -338,10 +338,6 @@ page_header('Task details', $user);
                     <button class="btn" type="submit">Finish task</button>
                 </form>
             <?php endif; ?>
-            <?php if ($canManage): ?>
-                <a class="btn btn-secondary"
-                   href="team.php?id=<?= $taskTeamId ?>">Add or remove members</a>
-            <?php endif; ?>
         </div>
     <?php endif; ?>
 </section>
