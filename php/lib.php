@@ -228,16 +228,16 @@ function app_url(string $path = ''): string
 
 /* ---------- chat channels ---------- */
 
-/** Normalise a channel name into a URL-safe slug (empty when invalid). */
+/** Normalise a channel name into a URL-safe slug (empty when invalid). Supports Arabic and other Unicode letters. */
 function chat_channel_slug(string $name): string
 {
-    $name = strtolower(trim($name));
-    $name = preg_replace('/[\s_]+/', '-', $name) ?? '';
-    $name = preg_replace('/[^a-z0-9-]/', '', $name) ?? '';
-    $name = preg_replace('/-+/', '-', $name) ?? '';
+    $name = mb_strtolower(trim($name), 'UTF-8');
+    $name = preg_replace('/[\s_]+/u', '-', $name) ?? '';
+    $name = preg_replace('/[^\p{L}\p{M}\p{N}-]+/u', '', $name) ?? '';
+    $name = preg_replace('/-+/u', '-', $name) ?? '';
     $name = trim($name, '-');
 
-    return substr($name, 0, 40);
+    return mb_substr($name, 0, 40, 'UTF-8');
 }
 
 /** All channels of one team, oldest first. */

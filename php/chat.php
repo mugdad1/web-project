@@ -318,7 +318,7 @@ page_header('Chat · ' . $team['name'], $user);
                     <input type="hidden" name="action" value="add_channel">
                     <label class="sr-only" for="channel-add-name">New channel name</label>
                     <input id="channel-add-name" type="text" name="name" maxlength="40"
-                           required pattern="[A-Za-z0-9 _-]+" placeholder="new-channel">
+                           required placeholder="new-channel">
                     <button class="btn btn-small" type="submit">Add channel</button>
                 </form>
 
@@ -334,7 +334,7 @@ page_header('Chat · ' . $team['name'], $user);
                         </select>
                         <label class="sr-only" for="channel-rename-name">New channel name</label>
                         <input id="channel-rename-name" type="text" name="name" maxlength="40"
-                               required pattern="[A-Za-z0-9 _-]+" placeholder="renamed-channel">
+                               required placeholder="renamed-channel">
                         <button class="btn btn-small" type="submit">Rename</button>
                     </form>
 
