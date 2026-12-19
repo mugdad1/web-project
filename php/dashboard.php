@@ -238,10 +238,16 @@ $stmt->execute();
 $tasks = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 $counts = ['todo' => 0, 'progress' => 0, 'done' => 0];
+$priorityCounts = ['high' => 0, 'medium' => 0, 'low' => 0];
 
 foreach ($tasks as $task) {
     $status = (string) ($task['status'] ?? 'todo');
     $counts[$status] = ($counts[$status] ?? 0) + 1;
+
+    $priority = (string) ($task['priority'] ?? 'medium');
+    if (isset($priorityCounts[$priority])) {
+        $priorityCounts[$priority]++;
+    }
 }
 
 $total = count($tasks);
@@ -310,6 +316,7 @@ page_header('Dashboard · ' . $team['name'], $user);
     </ul>
 <?php endif; ?>
 
+<div class="dash-split">
 <section class="chart-card" aria-labelledby="completion-heading">
     <div class="card-head">
         <h3 id="completion-heading"><?= e($completionTitle) ?></h3>
@@ -333,6 +340,27 @@ page_header('Dashboard · ' . $team['name'], $user);
         Completion = tasks marked done &divide; all tasks shown.
     </p>
 </section>
+
+<section class="card" aria-labelledby="priority-heading">
+    <div class="card-head">
+        <h3 id="priority-heading">Tasks by priority</h3>
+    </div>
+    <ul class="stat-bars">
+        <?php foreach (['high', 'medium', 'low'] as $priorityKey): ?>
+            <?php $priorityPct = $total > 0 ? (int) round($priorityCounts[$priorityKey] / $total * 100) : 0; ?>
+            <li>
+                <span><?= e(ucfirst($priorityKey)) ?></span>
+                <div class="progress">
+                    <div class="progress-track">
+                        <div class="progress-fill priority-fill <?= e($priorityKey) ?>" style="width: <?= $priorityPct ?>%"></div>
+                    </div>
+                    <span class="progress-value"><?= (int) $priorityCounts[$priorityKey] ?></span>
+                </div>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</section>
+</div>
 
 <?php if ($canManage): ?>
 <section class="card" aria-labelledby="member-completion-heading" style="margin-bottom:18px">
