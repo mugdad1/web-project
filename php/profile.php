@@ -104,7 +104,7 @@ page_header('My Profile', $user);
                         <th>Team</th>
                         <th>My role</th>
                         <th>Members</th>
-                        <th>Tasks</th>
+                        <th>My tasks</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -118,7 +118,7 @@ page_header('My Profile', $user);
                             </td>
                             <td><span class="tag"><?= e($team['role']) ?></span></td>
                             <td><?= (int) $team['members'] ?></td>
-                            <td><?= (int) $team['tasks'] ?></td>
+                            <td><?= (int) $team['my_tasks'] ?></td>
                             <td>
                                 <div class="row">
                                     <a class="btn btn-small" href="crud.php?team=<?= (int) $team['id'] ?>">Tasks</a>

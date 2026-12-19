@@ -19,6 +19,7 @@ $user = require_login();
 $conn = db();
 $userId = (int) $user['id'];
 $actorName = user_full_name($user);
+$isGlobalAdmin = ($user['role'] ?? '') === 'admin';
 
 $teamId = (int) ($_GET['team'] ?? $_POST['team'] ?? 0);
 $team = null;
@@ -521,7 +522,10 @@ $selectedAssignee = $editing !== null
                     <span class="team-mark" aria-hidden="true"><?= e(strtoupper(mb_substr((string) $t['name'], 0, 1))) ?></span>
                     <div>
                         <strong><a href="crud.php?team=<?= (int) $t['id'] ?>"><?= e($t['name']) ?></a></strong>
-                        <small><?= e($t['role']) ?> &middot; <?= (int) $t['tasks'] ?> tasks</small>
+                        <small>
+                            <?= e($t['role']) ?> &middot;
+                            <?= (int) (($isGlobalAdmin || $t['role'] === 'admin') ? $t['tasks'] : $t['my_tasks']) ?> tasks
+                        </small>
                     </div>
                 </div>
                 <div class="row">

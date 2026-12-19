@@ -13,6 +13,7 @@ $user = require_login();
 $conn = db();
 $userId = (int) $user['id'];
 $firstName = (string) ($user['first_name'] ?? '');
+$isGlobalAdmin = ($user['role'] ?? '') === 'admin';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
@@ -157,7 +158,14 @@ page_header('Home', $user);
                         <li>
                             <span>
                                 <a href="team.php?id=<?= (int) $team['id'] ?>"><strong><?= e($team['name']) ?></strong></a>
-                                <span class="muted"><?= (int) $team['members'] ?> members &middot; <?= (int) $team['tasks'] ?> tasks</span>
+                                <span class="muted">
+                                    <?= (int) $team['members'] ?> members &middot;
+                                    <?php if ($isGlobalAdmin || $team['role'] === 'admin'): ?>
+                                        <?= (int) $team['tasks'] ?> tasks
+                                    <?php else: ?>
+                                        <?= (int) $team['my_tasks'] ?> my tasks
+                                    <?php endif; ?>
+                                </span>
                             </span>
                             <span class="tag"><?= e($team['role']) ?></span>
                         </li>
