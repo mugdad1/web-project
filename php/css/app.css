@@ -502,4 +502,4 @@ textarea[aria-invalid="true"] {
 
 .priority-fill.high { background: #be123c; }
 .priority-fill.medium { background: #b45309; }
-.priority-fill.low { background: #0369a1; }
+.priority-fill.low { background: var(--ok); }
