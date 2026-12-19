@@ -467,3 +467,38 @@ textarea[aria-invalid="true"] {
 .inline-form .btn {
     margin: 0;
 }
+
+/* dashboard statistics: priority bars and split cards */
+.dash-split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+    align-items: start;
+}
+
+.stat-bars {
+    display: grid;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+}
+
+.stat-bars li {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
+    align-items: center;
+    margin: 0;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.stat-bars .progress {
+    min-width: 0;
+}
+
+.priority-fill.high { background: #be123c; }
+.priority-fill.medium { background: #b45309; }
+.priority-fill.low { background: #0369a1; }
