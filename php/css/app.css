@@ -503,3 +503,49 @@ textarea[aria-invalid="true"] {
 .priority-fill.high { background: #be123c; }
 .priority-fill.medium { background: #b45309; }
 .priority-fill.low { background: var(--ok); }
+
+/* chat channel management and message delete */
+.channel-admin {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: .82rem;
+}
+
+.channel-admin summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.channel-admin summary:hover {
+    color: var(--accent-text);
+}
+
+.channel-form {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.channel-form input,
+.channel-form select {
+    width: 100%;
+    margin: 0;
+    padding: 7px 9px;
+    font-size: .82rem;
+}
+
+.channel-form .btn {
+    margin: 0;
+    justify-self: start;
+}
+
+.message-delete {
+    margin: 6px 0 0;
+}
+
+.message-delete .btn-small {
+    padding: 2px 8px;
+    font-size: .72rem;
+}

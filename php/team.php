@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$canManage && $action !== 'leave') {
         flash('Only a team admin can do that.', 'error');
-        redirect('team.php?id=' . $teamId);
+        redirect('teams.php');
     }
 
     if ($action === 'rename') {
@@ -299,6 +299,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     redirect('team.php?id=' . $teamId);
+}
+
+if (!$canManage) {
+    flash('The team management page is only available to team admins.', 'error');
+    redirect('teams.php');
 }
 
 $members = team_members($conn, $teamId);

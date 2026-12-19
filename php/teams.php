@@ -42,7 +42,13 @@ page_header('My teams', $user);
                         <?= e(strtoupper(mb_substr((string) $team['name'], 0, 1))) ?>
                     </span>
                     <div>
-                        <strong><a href="team.php?id=<?= (int) $team['id'] ?>"><?= e($team['name']) ?></a></strong>
+                        <strong>
+                            <?php if ($isGlobalAdmin || $team['role'] === 'admin'): ?>
+                                <a href="team.php?id=<?= (int) $team['id'] ?>"><?= e($team['name']) ?></a>
+                            <?php else: ?>
+                                <?= e($team['name']) ?>
+                            <?php endif; ?>
+                        </strong>
                         <small><?= e($team['role']) ?> &middot; <?= (int) $team['members'] ?> member<?= (int) $team['members'] === 1 ? '' : 's' ?></small>
                     </div>
                 </div>
@@ -59,7 +65,9 @@ page_header('My teams', $user);
                 <div class="row">
                     <a class="btn btn-small" href="crud.php?team=<?= (int) $team['id'] ?>">Tasks</a>
                     <a class="btn btn-small btn-secondary" href="chat.php?team=<?= (int) $team['id'] ?>">Chat</a>
-                    <a class="btn btn-small btn-secondary" href="team.php?id=<?= (int) $team['id'] ?>">Manage</a>
+                    <?php if ($isGlobalAdmin || $team['role'] === 'admin'): ?>
+                        <a class="btn btn-small btn-secondary" href="team.php?id=<?= (int) $team['id'] ?>">Manage</a>
+                    <?php endif; ?>
 
                     <?php if ($isGlobalAdmin || (int) $team['created_by'] === (int) $user['id']): ?>
                         <form class="inline-form" method="post"

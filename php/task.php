@@ -235,7 +235,11 @@ page_header('Task details', $user);
     <?php if (!empty($task['team_name'])): ?>
         <p class="muted">
             Team:
-            <a href="team.php?id=<?= $taskTeamId ?>"><?= e($task['team_name']) ?></a>
+            <?php if ($canManage): ?>
+                <a href="team.php?id=<?= $taskTeamId ?>"><?= e($task['team_name']) ?></a>
+            <?php else: ?>
+                <?= e($task['team_name']) ?>
+            <?php endif; ?>
         </p>
     <?php endif; ?>
 

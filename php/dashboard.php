@@ -294,9 +294,11 @@ page_header('Dashboard · ' . $team['name'], $user);
             ? 'See where every team task stands and what needs attention.'
             : 'Your assigned work in this team.' ?>
     </p>
-    <div class="row">
-        <a class="btn btn-secondary" href="team.php?id=<?= $teamId ?>">Team page &rarr;</a>
-    </div>
+    <?php if ($canManage): ?>
+        <div class="row">
+            <a class="btn btn-secondary" href="team.php?id=<?= $teamId ?>">Team page &rarr;</a>
+        </div>
+    <?php endif; ?>
 </section>
 
 <?php if ($teams !== []): ?>

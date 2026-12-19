@@ -223,4 +223,26 @@ if ($items === 0) {
 // Fresh databases also need the seeded tasks attached to a team.
 $assignOrphans($conn);
 
+/*
+ * Give every existing team its two default channels, but only when it has no
+ * channels at all, so re-running install.php doesn't undo channel renames or
+ * deletions made by a team admin.
+ */
+$result = $conn->query(
+    'SELECT t.id FROM teams t
+     WHERE NOT EXISTS (SELECT 1 FROM chat_channels c WHERE c.team_id = t.id)'
+);
+$channelStmt = $conn->prepare(
+    'INSERT IGNORE INTO chat_channels (team_id, name) VALUES (?, ?)'
+);
+
+foreach ($result->fetch_all(MYSQLI_ASSOC) as $teamRow) {
+    $channelTeamId = (int) $teamRow['id'];
+
+    foreach (['general', 'project-updates'] as $defaultChannel) {
+        $channelStmt->bind_param('is', $channelTeamId, $defaultChannel);
+        $channelStmt->execute();
+    }
+}
+
 echo "Install complete.\n";

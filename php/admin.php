@@ -165,6 +165,13 @@ $messages = $conn->query(
      ORDER BY m.id DESC'
 )->fetch_all(MYSQLI_ASSOC);
 
+$chatChannels = $conn->query(
+    'SELECT c.id, c.team_id, t.name AS team_name, c.name, c.created_at
+     FROM chat_channels c
+     LEFT JOIN teams t ON t.id = c.team_id
+     ORDER BY c.team_id, c.id'
+)->fetch_all(MYSQLI_ASSOC);
+
 $teams = $conn->query(
     'SELECT t.id, t.name, t.created_at, u.email AS creator,
             (SELECT COUNT(*) FROM team_members tm2 WHERE tm2.team_id = t.id) AS members
@@ -204,6 +211,7 @@ page_header('Admin · all stored data', $user, false);
     <div class="stat"><a href="#users"><strong><?= count($users) ?></strong>Users</a></div>
     <div class="stat"><a href="#tasks"><strong><?= count($tasks) ?></strong>Tasks</a></div>
     <div class="stat"><a href="#messages"><strong><?= count($messages) ?></strong>Messages</a></div>
+    <div class="stat"><a href="#channels"><strong><?= count($chatChannels) ?></strong>Channels</a></div>
     <div class="stat"><a href="#notifications"><strong><?= count($notifications) ?></strong>Notifications</a></div>
     <div class="stat"><a href="#teams"><strong><?= count($teams) ?></strong>Teams</a></div>
     <div class="stat"><a href="#resets"><strong><?= count($resets) ?></strong>Reset links</a></div>
@@ -416,6 +424,35 @@ page_header('Admin · all stored data', $user, false);
                     <td><?= e((string) ($message['email'] ?? '')) ?: '—' ?></td>
                     <td><?= nl2br(e($message['body'])) ?></td>
                     <td><?= e($message['created_at']) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>
+
+<h2 id="channels">Chat channels (<?= count($chatChannels) ?>)</h2>
+
+<?php if ($chatChannels === []): ?>
+    <div class="card"><p class="muted">No chat channels yet.</p></div>
+<?php else: ?>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Team</th>
+                <th>Channel</th>
+                <th>Created</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($chatChannels as $channelRow): ?>
+                <tr>
+                    <td><?= (int) $channelRow['id'] ?></td>
+                    <td><?= $channelRow['team_name'] === null ? '—' : e($channelRow['team_name']) ?></td>
+                    <td>#<?= e($channelRow['name']) ?></td>
+                    <td><?= e($channelRow['created_at']) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

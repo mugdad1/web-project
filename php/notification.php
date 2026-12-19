@@ -34,7 +34,7 @@ if ($id > 0) {
         $link = (string) ($notification['link'] ?? '');
         if (preg_match(
             '/^(task\.php\?id=\d+|team\.php\?id=\d+|crud\.php\?team=\d+'
-            . '|dashboard\.php\?team=\d+|chat\.php\?team=\d+|chat\.php\?team=\d+&channel=[a-z-]+)$/',
+            . '|dashboard\.php\?team=\d+|chat\.php\?team=\d+|chat\.php\?team=\d+&channel=[a-z0-9-]+)$/',
             $link
         ) === 1) {
             $target = $link;

@@ -813,7 +813,9 @@ $selectedAssignee = $editing !== null
                     change the status of your own tasks and add notes on the task
                     page. Only the admin can edit or delete tasks.
                 </p>
-                <p><a class="btn btn-secondary" href="team.php?id=<?= $teamId ?>">Team page &rarr;</a></p>
+                <?php if ($canManage): ?>
+                    <p><a class="btn btn-secondary" href="team.php?id=<?= $teamId ?>">Team page &rarr;</a></p>
+                <?php endif; ?>
             </section>
         <?php endif; ?>
 

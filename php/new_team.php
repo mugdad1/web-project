@@ -82,6 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute();
             }
 
+            ensure_default_channels($conn, $teamId);
+
             $conn->commit();
 
             // Tell the person who was added at creation time.

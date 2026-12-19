@@ -50,7 +50,7 @@ page_header('About', $user);
                 <li>
                     <span class="feature-icon">C</span>
                     <strong>Chat</strong>
-                    <p>Each team has its own chat with <code># general</code> and <code># project-updates</code>.</p>
+                    <p>Each team has its own chat. Team admins can add, rename or delete channels and remove messages.</p>
                 </li>
                 <li>
                     <span class="feature-icon">D</span>

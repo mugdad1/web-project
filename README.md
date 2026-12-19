@@ -103,10 +103,12 @@ The dynamic PHP + MariaDB application is in **`php/`**.
   `notifications.php`, with read/unread controls and a sidebar unread badge.
 - **Teams** — anyone can create a team and becomes its owner; the owner or a
   site admin manages roles and deletes the team; a team admin manages members
-  and tasks; members see only their own tasks.
+  and tasks from the team page; members see only their own tasks and can leave
+  from the Teams hub. The team management page is admin-only.
 - **Tasks** — belong to one team: title, assignee, priority, due date, status,
   progress, notes; searchable task board plus task details.
-- **Chat** — every team has `# general` and `# project-updates`.
+- **Chat** — every team starts with `# general` and `# project-updates`;
+  team admins can add, rename or delete channels and delete messages.
 - **Dashboard** — completion pie and statistics, per team or across teams,
   plus completion by member on each team dashboard.
 - **JavaScript** — shared `php/js/app.js`: theme, avatar menu, live chat

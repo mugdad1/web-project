@@ -226,6 +226,43 @@ function app_url(string $path = ''): string
     return rtrim((string) $cfg['app_url'], '/') . '/' . ltrim($path, '/');
 }
 
+/* ---------- chat channels ---------- */
+
+/** Normalise a channel name into a URL-safe slug (empty when invalid). */
+function chat_channel_slug(string $name): string
+{
+    $name = strtolower(trim($name));
+    $name = preg_replace('/[\s_]+/', '-', $name) ?? '';
+    $name = preg_replace('/[^a-z0-9-]/', '', $name) ?? '';
+    $name = preg_replace('/-+/', '-', $name) ?? '';
+    $name = trim($name, '-');
+
+    return substr($name, 0, 40);
+}
+
+/** All channels of one team, oldest first. */
+function chat_channels(mysqli $conn, int $teamId): array
+{
+    $stmt = $conn->prepare(
+        'SELECT id, name FROM chat_channels WHERE team_id = ? ORDER BY id ASC'
+    );
+    $stmt->bind_param('i', $teamId);
+    $stmt->execute();
+
+    return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+}
+
+/** Add the two default channels to a brand-new team. */
+function ensure_default_channels(mysqli $conn, int $teamId): void
+{
+    $stmt = $conn->prepare(
+        "INSERT IGNORE INTO chat_channels (team_id, name)
+         VALUES (?, 'general'), (?, 'project-updates')"
+    );
+    $stmt->bind_param('ii', $teamId, $teamId);
+    $stmt->execute();
+}
+
 /* ---------- team helpers (shared by team.php, profile.php, new_team.php) ---------- */
 
 /** The user's role inside a team, or null when they are not a member. */

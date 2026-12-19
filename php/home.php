@@ -157,7 +157,11 @@ page_header('Home', $user);
                     <?php foreach ($teams as $team): ?>
                         <li>
                             <span>
-                                <a href="team.php?id=<?= (int) $team['id'] ?>"><strong><?= e($team['name']) ?></strong></a>
+                                <?php if ($isGlobalAdmin || $team['role'] === 'admin'): ?>
+                                    <a href="team.php?id=<?= (int) $team['id'] ?>"><strong><?= e($team['name']) ?></strong></a>
+                                <?php else: ?>
+                                    <strong><?= e($team['name']) ?></strong>
+                                <?php endif; ?>
                                 <span class="muted">
                                     <?= (int) $team['members'] ?> members &middot;
                                     <?php if ($isGlobalAdmin || $team['role'] === 'admin'): ?>

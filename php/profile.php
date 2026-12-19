@@ -40,6 +40,7 @@ foreach ($myTasks as $task) {
 $completion = $assigned > 0 ? (int) round($done / $assigned * 100) : 0;
 $initial = strtoupper(mb_substr((string) $user['first_name'], 0, 1));
 $teams = user_teams($conn, $userId);
+$isGlobalAdmin = ($user['role'] ?? '') === 'admin';
 
 page_header('My Profile', $user);
 ?>
@@ -110,11 +111,16 @@ page_header('My Profile', $user);
                 </thead>
                 <tbody>
                     <?php foreach ($teams as $team): ?>
+                        <?php $canManageTeam = $isGlobalAdmin || $team['role'] === 'admin'; ?>
                         <tr>
                             <td>
-                                <a href="team.php?id=<?= (int) $team['id'] ?>">
+                                <?php if ($canManageTeam): ?>
+                                    <a href="team.php?id=<?= (int) $team['id'] ?>">
+                                        <strong><?= e($team['name']) ?></strong>
+                                    </a>
+                                <?php else: ?>
                                     <strong><?= e($team['name']) ?></strong>
-                                </a>
+                                <?php endif; ?>
                             </td>
                             <td><span class="tag"><?= e($team['role']) ?></span></td>
                             <td><?= (int) $team['members'] ?></td>
@@ -123,7 +129,9 @@ page_header('My Profile', $user);
                                 <div class="row">
                                     <a class="btn btn-small" href="crud.php?team=<?= (int) $team['id'] ?>">Tasks</a>
                                     <a class="btn btn-small btn-secondary" href="chat.php?team=<?= (int) $team['id'] ?>">Chat</a>
-                                    <a class="btn btn-small btn-secondary" href="team.php?id=<?= (int) $team['id'] ?>">Manage</a>
+                                    <?php if ($canManageTeam): ?>
+                                        <a class="btn btn-small btn-secondary" href="team.php?id=<?= (int) $team['id'] ?>">Manage</a>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -131,7 +139,7 @@ page_header('My Profile', $user);
                 </tbody>
             </table>
         </div>
-        <p class="muted">You can leave any team from its page. The team admin gets an email.</p>
+        <p class="muted">You can leave any team from the Teams page. The team admin gets an email.</p>
     <?php endif; ?>
 </section>
 
