@@ -340,8 +340,6 @@ page_header('Task details', $user);
             <?php endif; ?>
             <?php if ($canManage): ?>
                 <a class="btn btn-secondary"
-                   href="crud.php?team=<?= $taskTeamId ?>&edit=<?= $id ?>#add">Edit in task board</a>
-                <a class="btn btn-secondary"
                    href="team.php?id=<?= $taskTeamId ?>">Add or remove members</a>
             <?php endif; ?>
         </div>

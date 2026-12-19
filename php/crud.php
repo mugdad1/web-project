@@ -701,11 +701,6 @@ $selectedAssignee = $editing !== null
                                     </td>
                                     <td>
                                         <div class="row">
-                                            <?php if ($taskCanManage): ?>
-                                                <a class="btn btn-small btn-secondary"
-                                                   href="crud.php?team=<?= $rowTeamId ?>&edit=<?= (int) $task['id'] ?>#add">Edit</a>
-                                            <?php endif; ?>
-
                                             <?php if ($taskCanManage || $isMine): ?>
                                                 <form method="post" action="crud.php">
                                                     <?= csrf_field() ?>
@@ -793,10 +788,6 @@ $selectedAssignee = $editing !== null
                                     <td><span class="status done"><?= e(task_status_label($status)) ?></span></td>
                                     <td>
                                         <div class="row">
-                                            <?php if ($taskCanManage): ?>
-                                                <a class="btn btn-small btn-secondary"
-                                                   href="crud.php?team=<?= $rowTeamId ?>&edit=<?= (int) $task['id'] ?>#add">Edit</a>
-                                            <?php endif; ?>
                                             <?php if ($taskCanManage || $isMine): ?>
                                                 <form method="post" action="crud.php">
                                                     <?= csrf_field() ?>
