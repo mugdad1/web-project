@@ -55,7 +55,7 @@ page_header('About', $user);
                 <li>
                     <span class="feature-icon">D</span>
                     <strong>Dashboard</strong>
-                    <p>Completion pie, task cards and a table for one team at a time.</p>
+                    <p>Completion pie, priority breakdown and a task table for one team at a time.</p>
                 </li>
             </ul>
         </section>

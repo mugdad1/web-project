@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Team dashboard: completion, task cards and the team task table.
+ * Team dashboard: completion, priority breakdown and the team task table.
  * A team admin sees the whole team; a member sees their assigned work.
  */
 
@@ -158,11 +158,11 @@ if ($teamId === 0) {
             <div class="home-col">
                 <section class="chart-card" aria-labelledby="my-completion-heading">
                     <div class="card-head">
-                        <h3 id="my-completion-heading">My completion</h3>
+                        <h3 id="my-completion-heading">Completion</h3>
                     </div>
                     <div class="pie-wrap">
                         <div class="pie" role="img"
-                             aria-label="My completion: <?= $overall ?> percent"
+                             aria-label="Completion: <?= $overall ?> percent"
                              style="background: <?= e($pie) ?>">
                             <span class="pie-center"><strong><?= $overall ?>%</strong><small>complete</small></span>
                         </div>
@@ -209,7 +209,7 @@ if ($access === null) {
 
 $team = $access['team'];
 $canManage = $access['can_manage'];
-$completionTitle = $canManage ? 'Project completion' : 'Your completion';
+$completionTitle = $canManage ? 'Project completion' : 'Completion';
 
 if ($canManage) {
     $stmt = $conn->prepare(
@@ -414,47 +414,15 @@ page_header('Dashboard · ' . $team['name'], $user);
 </section>
 <?php endif; ?>
 
-<section aria-labelledby="dash-tasks-heading">
-    <div class="card-head">
-        <h3 id="dash-tasks-heading">Task cards</h3>
-        <?php if ($canManage): ?>
-            <a href="crud.php?team=<?= $teamId ?>#add">Add a task &rarr;</a>
-        <?php endif; ?>
-    </div>
-
-    <?php if ($total === 0): ?>
-        <p class="empty">
-            <?= $canManage ? 'No tasks in this team yet.' : 'Nothing assigned to you in this team yet.' ?>
-        </p>
-    <?php else: ?>
-        <ul class="task-cards">
-            <?php foreach ($tasks as $task): ?>
-                <?php
-                $status = (string) ($task['status'] ?? 'todo');
-                $priority = (string) ($task['priority'] ?? 'medium');
-                ?>
-                <li class="task-card <?= $status === 'done' ? 'is-complete' : '' ?>">
-                    <span class="task-check" aria-hidden="true"></span>
-                    <div>
-                        <strong><a href="task.php?id=<?= (int) $task['id'] ?>"><?= e($task['name']) ?></a></strong>
-                        <small>
-                            <?= e((string) ($task['assignee'] ?? '')) ?: 'Unassigned' ?>
-                            &middot;
-                            <?= e(task_due_pill($task['due_date'] ?? null)[1]) ?>
-                        </small>
-                    </div>
-                    <span class="priority <?= e($priority) ?>"><?= e(task_priority_label($priority)) ?></span>
-                    <span class="status <?= e(task_status_class($status)) ?>"><?= e(task_status_label($status)) ?></span>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
-</section>
-
 <section aria-labelledby="task-list-heading">
     <div class="card-head">
         <h3 id="task-list-heading">Task list</h3>
-        <a href="team.php?id=<?= $teamId ?>">Team page &rarr;</a>
+        <div class="row">
+            <?php if ($canManage): ?>
+                <a href="crud.php?team=<?= $teamId ?>#add">Add a task &rarr;</a>
+            <?php endif; ?>
+            <a href="team.php?id=<?= $teamId ?>">Team page &rarr;</a>
+        </div>
     </div>
 
     <?php if ($total === 0): ?>
