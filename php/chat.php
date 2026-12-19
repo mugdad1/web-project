@@ -68,7 +68,6 @@ if ($team === null) {
                     </div>
                     <div class="row">
                         <a class="btn btn-small" href="chat.php?team=<?= (int) $t['id'] ?>">Open chat</a>
-                        <a class="btn btn-small btn-secondary" href="crud.php?team=<?= (int) $t['id'] ?>">Tasks</a>
                     </div>
                 </li>
             <?php endforeach; ?>
@@ -372,10 +371,7 @@ page_header('Chat · ' . $team['name'], $user);
     <section class="card chat-room" aria-labelledby="chat-room-heading">
         <div class="card-head">
             <h3 id="chat-room-heading"><?= $channel !== null ? '# ' . e($channel) : 'No channels yet' ?></h3>
-            <div class="row">
-                <a class="btn btn-small btn-secondary" href="crud.php?team=<?= $teamId ?>">Tasks</a>
-                <span class="demo-note"><?= e($team['name']) ?> only</span>
-            </div>
+            <span class="demo-note"><?= e($team['name']) ?> only</span>
         </div>
 
         <div id="feed" class="feed">

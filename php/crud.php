@@ -529,8 +529,7 @@ $selectedAssignee = $editing !== null
                     </div>
                 </div>
                 <div class="row">
-                    <a class="btn btn-small" href="crud.php?team=<?= (int) $t['id'] ?>">Tasks</a>
-                    <a class="btn btn-small btn-secondary" href="chat.php?team=<?= (int) $t['id'] ?>">Chat</a>
+                    <a class="btn btn-small" href="crud.php?team=<?= (int) $t['id'] ?>">Open tasks</a>
                 </div>
             </li>
         <?php endforeach; ?>
@@ -829,9 +828,6 @@ $selectedAssignee = $editing !== null
             <p class="muted">
                 Click a task title to open its details, change status and add notes.
             </p>
-            <?php if ($team !== null): ?>
-                <p><a href="chat.php?team=<?= $teamId ?>">Open team chat &rarr;</a></p>
-            <?php endif; ?>
         </section>
     </div>
 </div>
