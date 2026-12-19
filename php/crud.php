@@ -666,7 +666,7 @@ $selectedAssignee = $editing !== null
                                         <?php endif; ?>
                                     </td>
                                     <td>
-                                        <div class="progress">
+                                        <div class="progress-bar">
                                             <div class="progress-track">
                                                 <div class="progress-fill <?= $pct >= 100 ? 'is-done' : '' ?>"
                                                      style="width: <?= $pct ?>%"></div>

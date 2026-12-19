@@ -496,7 +496,7 @@ textarea[aria-invalid="true"] {
     font-size: .85rem;
 }
 
-.stat-bars .progress {
+.stat-bars .progress-bar {
     min-width: 0;
 }
 

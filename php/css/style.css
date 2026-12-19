@@ -340,7 +340,7 @@ tbody tr:hover {
 }
 
 /* progress bars drawn by js/app.js */
-.progress {
+.progress-bar {
     display: flex;
     align-items: center;
     gap: 8px;

@@ -251,7 +251,7 @@ page_header('Task details', $user);
         <li>Created <strong><?= e(date('d M Y', strtotime($task['created_at']))) ?></strong></li>
     </ul>
 
-    <div class="progress" style="margin-top:16px">
+    <div class="progress-bar" style="margin-top:16px">
         <div class="progress-track">
             <div class="progress-fill <?= $pct >= 100 ? 'is-done' : '' ?>" style="width: <?= $pct ?>%"></div>
         </div>

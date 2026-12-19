@@ -345,7 +345,7 @@ page_header('Dashboard · ' . $team['name'], $user);
             <?php $priorityPct = $total > 0 ? (int) round($priorityCounts[$priorityKey] / $total * 100) : 0; ?>
             <li>
                 <span><?= e(ucfirst($priorityKey)) ?></span>
-                <div class="progress">
+                <div class="progress-bar">
                     <div class="progress-track">
                         <div class="progress-fill priority-fill <?= e($priorityKey) ?>" style="width: <?= $priorityPct ?>%"></div>
                     </div>
@@ -391,7 +391,7 @@ page_header('Dashboard · ' . $team['name'], $user);
                             <td><?= $assigned ?></td>
                             <td><?= $memberDone ?></td>
                             <td>
-                                <div class="progress">
+                                <div class="progress-bar">
                                     <div class="progress-track">
                                         <div class="progress-fill <?= $memberPct >= 100 ? 'is-done' : '' ?>"
                                              style="width: <?= $memberPct ?>%"></div>
@@ -453,7 +453,7 @@ page_header('Dashboard · ' . $team['name'], $user);
                             <td><?= e((string) ($task['assignee'] ?? '')) ?: '—' ?></td>
                             <td><span class="priority <?= e($priority) ?>"><?= e(task_priority_label($priority)) ?></span></td>
                             <td>
-                                <div class="progress">
+                                <div class="progress-bar">
                                     <div class="progress-track">
                                         <div class="progress-fill <?= $pct >= 100 ? 'is-done' : '' ?>"
                                              style="width: <?= $pct ?>%"></div>

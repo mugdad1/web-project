@@ -231,7 +231,7 @@ page_header('Home', $user);
             <div class="card-head">
                 <h3 id="progress-heading">My progress</h3>
             </div>
-            <div class="progress" style="margin-top:8px">
+            <div class="progress-bar" style="margin-top:8px">
                 <div class="progress-track">
                     <div class="progress-fill <?= $overall >= 100 ? 'is-done' : '' ?>" style="width: <?= $overall ?>%"></div>
                 </div>
