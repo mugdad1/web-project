@@ -71,11 +71,6 @@ if ($teamId === 0) {
         <p>Your tasks and teams, all in one place.</p>
     </section>
 
-    <ul class="stats">
-        <li>In progress <strong><?= $counts['progress'] ?></strong></li>
-        <li>Complete <strong><?= $counts['done'] ?></strong></li>
-    </ul>
-
     <?php if ($teams === []): ?>
         <p class="empty">
             You are not in a team yet.

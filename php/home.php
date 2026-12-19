@@ -97,11 +97,6 @@ page_header('Home', $user);
     <p>Your work across every team, in one place.</p>
 </section>
 
-<ul class="stats">
-    <li>In progress <strong><?= $counts['progress'] ?></strong></li>
-    <li>Complete <strong><?= $counts['done'] ?></strong></li>
-</ul>
-
 <div class="home-grid">
     <div class="home-col">
         <section class="card" aria-labelledby="my-work-heading">
