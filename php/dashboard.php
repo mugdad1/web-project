@@ -46,21 +46,10 @@ if ($teamId === 0) {
     }
 
     $counts = ['todo' => 0, 'progress' => 0, 'done' => 0];
-    $overdue = 0;
 
     foreach ($myTasks as $task) {
         $status = (string) ($task['status'] ?? 'todo');
         $counts[$status] = ($counts[$status] ?? 0) + 1;
-
-        if ($status !== 'done' && !empty($task['due_date'])) {
-            $days = (int) (new DateTimeImmutable('today'))
-                ->diff(new DateTimeImmutable($task['due_date']))
-                ->format('%r%a');
-
-            if ($days < 0) {
-                $overdue++;
-            }
-        }
     }
 
     $total = count($myTasks);
@@ -83,10 +72,8 @@ if ($teamId === 0) {
     </section>
 
     <ul class="stats">
-        <li>Assigned to me <strong><?= $total ?></strong></li>
         <li>In progress <strong><?= $counts['progress'] ?></strong></li>
         <li>Complete <strong><?= $counts['done'] ?></strong></li>
-        <li>Overdue <strong><?= $overdue ?></strong></li>
     </ul>
 
     <?php if ($teams === []): ?>
