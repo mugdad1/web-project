@@ -46,18 +46,11 @@ if ($teamId === 0) {
     }
 
     $counts = ['todo' => 0, 'progress' => 0, 'done' => 0];
-    $priorityCounts = ['high' => 0, 'medium' => 0, 'low' => 0];
     $overdue = 0;
-    $dueSoon = 0;
 
     foreach ($myTasks as $task) {
         $status = (string) ($task['status'] ?? 'todo');
         $counts[$status] = ($counts[$status] ?? 0) + 1;
-
-        $priority = (string) ($task['priority'] ?? 'medium');
-        if (isset($priorityCounts[$priority])) {
-            $priorityCounts[$priority]++;
-        }
 
         if ($status !== 'done' && !empty($task['due_date'])) {
             $days = (int) (new DateTimeImmutable('today'))
@@ -66,8 +59,6 @@ if ($teamId === 0) {
 
             if ($days < 0) {
                 $overdue++;
-            } elseif ($days <= 7) {
-                $dueSoon++;
             }
         }
     }
@@ -93,12 +84,9 @@ if ($teamId === 0) {
 
     <ul class="stats">
         <li>Assigned to me <strong><?= $total ?></strong></li>
-        <li>To do <strong><?= $counts['todo'] ?></strong></li>
         <li>In progress <strong><?= $counts['progress'] ?></strong></li>
         <li>Complete <strong><?= $counts['done'] ?></strong></li>
         <li>Overdue <strong><?= $overdue ?></strong></li>
-        <li>Due soon (7 days) <strong><?= $dueSoon ?></strong></li>
-        <li>High priority <strong><?= $priorityCounts['high'] ?></strong></li>
     </ul>
 
     <?php if ($teams === []): ?>
@@ -204,26 +192,6 @@ if ($teamId === 0) {
                     </div>
                 </section>
 
-                <section class="chart-card" aria-labelledby="my-priority-heading" style="margin-bottom:18px">
-                    <div class="card-head">
-                        <h3 id="my-priority-heading">Tasks by priority</h3>
-                    </div>
-                    <ul class="stat-bars">
-                        <?php foreach (['high', 'medium', 'low'] as $priorityKey): ?>
-                            <?php $priorityPct = $total > 0 ? (int) round($priorityCounts[$priorityKey] / $total * 100) : 0; ?>
-                            <li>
-                                <span><?= e(ucfirst($priorityKey)) ?></span>
-                                <div class="progress">
-                                    <div class="progress-track">
-                                        <div class="progress-fill priority-fill <?= e($priorityKey) ?>" style="width: <?= $priorityPct ?>%"></div>
-                                    </div>
-                                    <span class="progress-value"><?= (int) $priorityCounts[$priorityKey] ?></span>
-                                </div>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </section>
-
                 <section class="card" aria-labelledby="dash-quick-heading">
                     <h3 id="dash-quick-heading">Quick actions</h3>
                     <ul class="quick-actions">
@@ -283,30 +251,10 @@ $stmt->execute();
 $tasks = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 $counts = ['todo' => 0, 'progress' => 0, 'done' => 0];
-$priorityCounts = ['high' => 0, 'medium' => 0, 'low' => 0];
-$overdue = 0;
-$dueSoon = 0;
 
 foreach ($tasks as $task) {
     $status = (string) ($task['status'] ?? 'todo');
     $counts[$status] = ($counts[$status] ?? 0) + 1;
-
-    $priority = (string) ($task['priority'] ?? 'medium');
-    if (isset($priorityCounts[$priority])) {
-        $priorityCounts[$priority]++;
-    }
-
-    if ($status !== 'done' && !empty($task['due_date'])) {
-        $days = (int) (new DateTimeImmutable('today'))
-            ->diff(new DateTimeImmutable($task['due_date']))
-            ->format('%r%a');
-
-        if ($days < 0) {
-            $overdue++;
-        } elseif ($days <= 7) {
-            $dueSoon++;
-        }
-    }
 }
 
 $total = count($tasks);
@@ -375,20 +323,6 @@ page_header('Dashboard · ' . $team['name'], $user);
     </ul>
 <?php endif; ?>
 
-<ul class="stats" style="margin-bottom:18px">
-    <li>Total tasks <strong><?= $total ?></strong></li>
-    <li>To do <strong><?= $counts['todo'] ?></strong></li>
-    <li>In progress <strong><?= $counts['progress'] ?></strong></li>
-    <li>Complete <strong><?= $counts['done'] ?></strong></li>
-    <li>Overdue <strong><?= $overdue ?></strong></li>
-    <li>Due soon (7 days) <strong><?= $dueSoon ?></strong></li>
-    <li>High priority <strong><?= $priorityCounts['high'] ?></strong></li>
-    <?php if ($canManage): ?>
-        <li>Unassigned <strong><?= $unassignedCount ?></strong></li>
-    <?php endif; ?>
-</ul>
-
-<div class="dash-split">
 <section class="chart-card" aria-labelledby="completion-heading">
     <div class="card-head">
         <h3 id="completion-heading"><?= e($completionTitle) ?></h3>
@@ -412,30 +346,6 @@ page_header('Dashboard · ' . $team['name'], $user);
         Completion = tasks marked done &divide; all tasks shown.
     </p>
 </section>
-
-<section class="card" aria-labelledby="priority-heading">
-    <div class="card-head">
-        <h3 id="priority-heading">Tasks by priority</h3>
-    </div>
-    <ul class="stat-bars">
-        <?php foreach (['high', 'medium', 'low'] as $priorityKey): ?>
-            <?php $priorityPct = $total > 0 ? (int) round($priorityCounts[$priorityKey] / $total * 100) : 0; ?>
-            <li>
-                <span><?= e(ucfirst($priorityKey)) ?></span>
-                <div class="progress">
-                    <div class="progress-track">
-                        <div class="progress-fill priority-fill <?= e($priorityKey) ?>" style="width: <?= $priorityPct ?>%"></div>
-                    </div>
-                    <span class="progress-value"><?= (int) $priorityCounts[$priorityKey] ?></span>
-                </div>
-            </li>
-        <?php endforeach; ?>
-    </ul>
-    <p class="muted" style="margin-top:12px">
-        <?= $overdue ?> overdue &middot; <?= $dueSoon ?> due within 7 days.
-    </p>
-</section>
-</div>
 
 <?php if ($canManage): ?>
 <section class="card" aria-labelledby="member-completion-heading" style="margin-bottom:18px">
