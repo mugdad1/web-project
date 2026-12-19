@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Task details. A task belongs to a team, so only that team's members (and a
- * site admin) may open it. The assignee may change status/priority and add
+ * site admin) may open it. The assignee may change status/progress and add
  * notes; the team admin may do everything.
  */
 
