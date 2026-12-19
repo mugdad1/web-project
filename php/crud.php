@@ -207,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
              WHERE id = ? AND team_id = ?'
         );
         $stmt->bind_param(
-            'sssssssiii',
+            'ssssssiiii',
             $name,
             $dueValue,
             $description,

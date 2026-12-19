@@ -9,9 +9,10 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) 
 /**
  * Sends the reset link.
  *
- * Every message is also appended to storage/mail.log, so the whole flow can
- * be tested without a mail server. When SMTP_HOST is set and a password is
- * available, the same message is delivered over SMTP (Gmail, Brevo, ...).
+ * Without SMTP (or with APP_DEBUG=1 for local development), every message is
+ * also appended to storage/mail.log so the flow can be tested without a mail
+ * server. When SMTP_HOST is set and debug is off, reset links are never
+ * written to the log. Delivery uses SMTP (Gmail, Brevo, ...).
  *
  * The SMTP conversation is written by hand with PHP streams so the project
  * needs no extra library: connect, EHLO, STARTTLS, AUTH LOGIN, DATA.
@@ -28,27 +29,26 @@ function send_reset_email(string $to, string $link): bool
 {
     $cfg = require __DIR__ . '/config.php';
 
-    $storage = __DIR__ . '/storage';
-    if (!is_dir($storage)) {
-        @mkdir($storage, 0775, true);
-    }
-
     $subject = 'Reset your password';
     $body = "Open this link to choose a new password:\n\n"
         . $link
         . "\n\nThis link expires in 1 hour.\n";
 
-    $entry = sprintf(
-        "[%s]\nTo: %s\nSubject: %s\nLink: %s\n\n",
-        date('c'),
-        $to,
-        $subject,
-        $link
-    );
-    @file_put_contents($storage . '/mail.log', $entry, FILE_APPEND | LOCK_EX);
-
     $mail = $cfg['mail'];
     $smtp = $mail['smtp'];
+
+    // Keep the fallback log for local setups only. On a server with SMTP,
+    // a reset link must never sit in a log file.
+    if (($smtp['host'] ?? '') === '' || !empty($cfg['debug'])) {
+        $entry = sprintf(
+            "[%s]\nTo: %s\nSubject: %s\nLink: %s\n\n",
+            date('c'),
+            $to,
+            $subject,
+            $link
+        );
+        mail_log_entry($entry);
+    }
 
     if (($smtp['host'] ?? '') === '') {
         return true; // logged only
@@ -82,8 +82,8 @@ function send_reset_email(string $to, string $link): bool
 
 /**
  * Sends a plain notification email (not a reset link).
- * The message is always written to storage/mail.log, and also delivered over
- * SMTP when it is configured.
+ * The message is written to storage/mail.log when SMTP is not configured or
+ * debug is on, and delivered over SMTP when it is configured.
  */
 function send_mail(string $to, string $subject, string $body): bool
 {
@@ -91,22 +91,19 @@ function send_mail(string $to, string $subject, string $body): bool
     $to = mail_header_value($to);
     $subject = mail_header_value($subject);
 
-    $storage = __DIR__ . '/storage';
-    if (!is_dir($storage)) {
-        @mkdir($storage, 0775, true);
-    }
-
-    $entry = sprintf(
-        "[%s]\nTo: %s\nSubject: %s\n\n%s\n\n",
-        date('c'),
-        $to,
-        $subject,
-        $body
-    );
-    @file_put_contents($storage . '/mail.log', $entry, FILE_APPEND | LOCK_EX);
-
     $mail = $cfg['mail'];
     $smtp = $mail['smtp'];
+
+    if (($smtp['host'] ?? '') === '' || !empty($cfg['debug'])) {
+        $entry = sprintf(
+            "[%s]\nTo: %s\nSubject: %s\n\n%s\n\n",
+            date('c'),
+            $to,
+            $subject,
+            $body
+        );
+        mail_log_entry($entry);
+    }
 
     if (($smtp['host'] ?? '') === '') {
         return true; // logged only
@@ -344,13 +341,21 @@ function smtp_message(
 }
 
 /**
+ * Appends a line to the fallback mail log and creates storage/ if needed.
+ */
+function mail_log_entry(string $entry): void
+{
+    $storage = __DIR__ . '/storage';
+    if (!is_dir($storage)) {
+        @mkdir($storage, 0775, true);
+    }
+    @file_put_contents($storage . '/mail.log', $entry, FILE_APPEND | LOCK_EX);
+}
+
+/**
  * Adds a technical line to storage/mail.log. Never receives the password.
  */
 function smtp_log(string $message): void
 {
-    @file_put_contents(
-        __DIR__ . '/storage/mail.log',
-        '[' . date('c') . '] ' . $message . "\n",
-        FILE_APPEND | LOCK_EX
-    );
+    mail_log_entry('[' . date('c') . '] ' . $message . "\n");
 }

@@ -153,6 +153,8 @@ sends credentials on every request.
 1. Open `forgot.php` and enter the account email.
 2. With no SMTP configured, mail is appended to `storage/mail.log`. For local
    development, run with `APP_DEBUG=1` to also show the reset link on the page.
+   When SMTP is configured and `APP_DEBUG=0` (the live server), reset links are
+   sent by email only and are **not** written to the log.
 3. Open the link, choose a new password, then sign in.
 
 To send real mail, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
@@ -170,7 +172,10 @@ address, and an App Password. The `From` address must be the same account.
   - `config.php`, `db.php`, `lib.php`, `layout.php` — config, DB connection, helpers, shared shell
   - `schema.sql`, `install.php` — schema, migrations and seed data
   - `css/style.css`, `css/app.css`, `js/app.js` — styles and shared JavaScript
-  - `storage/` — mail fallback log (not web-accessible)
+  - `storage/` — mail fallback log (not web-accessible). The Docker config and
+    the live Apache config deny `storage/`, `schema.sql`, markdown/log files and
+    dotfiles, and disable directory listings. The repository's `.htaccess`
+    files provide the same protection on Apache servers that allow overrides.
 - `static/` — standalone M1–M3 HTML/CSS/JS pages and demo script
 - `Dockerfile`, `compose.yaml`, `docker/` — automatic local setup for Windows/macOS/Linux
 - `README.md` — this guide

@@ -103,8 +103,8 @@ page_header('Forgot password');
 
         <p class="muted">
             <?php if ($smtpReady): ?>
-                Check the spam folder if it does not arrive. Every message is
-                also written to <code>php/storage/mail.log</code>.
+                Check the spam folder if it does not arrive. Reset links are
+                sent by email and are not written to the mail log on this server.
             <?php else: ?>
                 With no SMTP configured, the message is written to
                 <code>php/storage/mail.log</code>.
