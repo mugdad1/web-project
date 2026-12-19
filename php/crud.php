@@ -903,18 +903,6 @@ $selectedAssignee = $editing !== null
                     </div>
                 </form>
             </section>
-        <?php elseif ($team !== null): ?>
-            <section class="card">
-                <h3>How this team works</h3>
-                <p class="muted">
-                    Your team admin adds tasks and assigns them to you. You can
-                    change the status of your own tasks and add notes on the task
-                    page. Only the admin can edit or delete tasks.
-                </p>
-                <?php if ($canManage): ?>
-                    <p><a class="btn btn-secondary" href="team.php?id=<?= $teamId ?>">Team page &rarr;</a></p>
-                <?php endif; ?>
-            </section>
         <?php endif; ?>
 
         <section class="card" aria-labelledby="help-heading">
