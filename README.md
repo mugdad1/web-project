@@ -4,7 +4,7 @@ A ClickUp-style team workspace built for the Web Programming course:
 accounts, teams with roles, tasks with priority / progress / notes, per-team
 chat, notifications, and a dashboard with completion statistics.
 
-The application is in **`php/`** — PHP 8 + MariaDB, no framework, no bundler,
+The application is in **`code/`** — PHP 8 + MariaDB, no framework, no bundler,
 no Composer dependency.
 
 **Live site:** <http://100.92.132.38:8080/>
@@ -30,7 +30,7 @@ tasks, then serves the site. Nothing else to install.
 ### Windows — XAMPP (without Docker)
 
 1. Install [XAMPP](https://www.apachefriends.org/) with PHP 8.1+.
-2. Copy `php/` to `C:\xampp\htdocs\web-project\php`.
+2. Copy `code/` to `C:\xampp\htdocs\web-project\code`.
 3. Open **XAMPP Control Panel** and start **Apache** and **MySQL**.
 4. Open <http://localhost/phpmyadmin>, create a database named `web_project`
    with collation `utf8mb4_unicode_ci`.
@@ -38,10 +38,10 @@ tasks, then serves the site. Nothing else to install.
 
    ```bat
    cd C:\xampp\htdocs\web-project
-   C:\xampp\php\php.exe php\install.php
+   C:\xampp\php\php.exe code\install.php
    ```
 
-6. Open <http://localhost/web-project/php/>.
+6. Open <http://localhost/web-project/code/>.
 
 The default local DB settings are `localhost:3306`, user `root`, empty
 password, database `web_project` — the XAMPP defaults. If your setup differs,
@@ -57,14 +57,14 @@ server.
 mariadb -u root -e "CREATE DATABASE web_project CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 
 # create tables + seed admin/sample data (safe to re-run)
-DB_USER=root DB_PASS='' php php/install.php
+DB_USER=root DB_PASS='' php code/install.php
 
 # start the PHP development server
-DB_USER=root DB_PASS='' php -S 127.0.0.1:8080 -t php
+DB_USER=root DB_PASS='' php -S 127.0.0.1:8080 -t code
 ```
 
 Open <http://127.0.0.1:8080/>. With Apache, point the document root at
-`php/` instead of using `php -S`.
+`code/` instead of using `php -S`.
 
 ### Fresh-install admin account
 
@@ -78,22 +78,22 @@ account for grading.
 
 ## Standalone HTML/CSS/JS (M1–M3)
 
-The original static mockup is kept separately in **`static/`** so the HTML,
+The original static mockup is kept separately in **`old-code/`** so the HTML,
 CSS and JavaScript work stays visible alongside the PHP application:
 
-- Pages: `static/index.html`, `signup.html`, `signin.html`, `home.html`,
+- Pages: `old-code/index.html`, `signup.html`, `signin.html`, `home.html`,
   `dashboard.html`, `profile.html`, `edit-profile.html`, `settings.html`,
   `new-task.html`, `new-team.html`, `chat.html`, `task-details.html`
-- Assets: `static/css/style.css`, `static/js/app.js`
+- Assets: `old-code/css/style.css`, `old-code/js/app.js`
 
 It uses browser demo data (`localStorage`) and is not the live backend.
-Open `static/index.html` directly, or serve it with:
+Open `old-code/index.html` directly, or serve it with:
 
 ```bash
-python3 -m http.server 8090 -d static
+python3 -m http.server 8090 -d old-code
 ```
 
-The dynamic PHP + MariaDB application is in **`php/`**.
+The dynamic PHP + MariaDB application is in **`code/`**.
 
 ## What the site does
 
@@ -111,7 +111,7 @@ The dynamic PHP + MariaDB application is in **`php/`**.
   team admins can add, rename or delete channels and delete messages.
 - **Dashboard** — completion pie and statistics, per team or across teams,
   plus completion by member on each team dashboard.
-- **JavaScript** — shared `php/js/app.js`: theme, avatar menu, live chat
+- **JavaScript** — shared `code/js/app.js`: theme, avatar menu, live chat
   refresh, client-side form validation, confirm prompts, instant task search
   and progress-bar animation.
 - **Admin panel** — `admin.php` behind HTTP Basic Auth (site-admin account
@@ -170,7 +170,7 @@ address, and an App Password. The `From` address must be the same account.
 
 ## Project layout
 
-- `php/` — the application
+- `code/` — the application
   - `config.php`, `db.php`, `lib.php`, `layout.php` — config, DB connection, helpers, shared shell
   - `schema.sql`, `install.php` — schema, migrations and seed data
   - `css/style.css`, `css/app.css`, `js/app.js` — styles and shared JavaScript
@@ -178,7 +178,7 @@ address, and an App Password. The `From` address must be the same account.
     the live Apache config deny `storage/`, `schema.sql`, markdown/log files and
     dotfiles, and disable directory listings. The repository's `.htaccess`
     files provide the same protection on Apache servers that allow overrides.
-- `static/` — standalone M1–M3 HTML/CSS/JS pages and demo script
+- `old-code/` — standalone M1–M3 HTML/CSS/JS pages
 - `Dockerfile`, `compose.yaml`, `docker/` — automatic local setup for Windows/macOS/Linux
 - `README.md` — this guide
 

@@ -1,2 +1,2 @@
-php/storage/*.log
-php/storage/*.tmp
+code/storage/*.log
+code/storage/*.tmp

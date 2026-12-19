@@ -107,7 +107,7 @@ page_header('Forgot password');
                 sent by email and are not written to the mail log on this server.
             <?php else: ?>
                 With no SMTP configured, the message is written to
-                <code>php/storage/mail.log</code>.
+                <code>code/storage/mail.log</code>.
             <?php endif; ?>
         </p>
     <?php endif; ?>
