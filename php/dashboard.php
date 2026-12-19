@@ -53,6 +53,14 @@ if ($teamId === 0) {
     }
 
     $total = count($myTasks);
+    $activeMyTasks = array_values(array_filter(
+        $myTasks,
+        static fn (array $task): bool => ($task['status'] ?? 'todo') !== 'done'
+    ));
+    $completedMyTasks = array_values(array_filter(
+        $myTasks,
+        static fn (array $task): bool => ($task['status'] ?? 'todo') === 'done'
+    ));
     $overall = $total > 0 ? (int) round($counts['done'] / $total * 100) : 0;
     $doneDeg = $total > 0 ? (int) round($counts['done'] / $total * 360) : 0;
     $progressDeg = $total > 0 ? (int) round($counts['progress'] / $total * 360) : 0;
@@ -87,6 +95,8 @@ if ($teamId === 0) {
 
                     <?php if ($myTasks === []): ?>
                         <p class="empty">Nothing is assigned to you yet. Your team admin adds the tasks.</p>
+                    <?php elseif ($activeMyTasks === []): ?>
+                        <p class="empty">Everything assigned to you is completed.</p>
                     <?php else: ?>
                         <div class="table-wrap">
                             <table>
@@ -99,7 +109,7 @@ if ($teamId === 0) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php foreach ($myTasks as $task): ?>
+                                    <?php foreach ($activeMyTasks as $task): ?>
                                         <?php
                                         $status = (string) ($task['status'] ?? 'todo');
                                         [$dueClass, $dueLabel] = task_due_pill($task['due_date'] ?? null);
@@ -113,6 +123,44 @@ if ($teamId === 0) {
                                             </td>
                                             <td><span class="status <?= e(task_status_class($status)) ?>"><?= e(task_status_label($status)) ?></span></td>
                                             <td><span class="pill <?= e($dueClass) ?>"><?= e($dueLabel) ?></span></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if ($completedMyTasks !== []): ?>
+                        <h4 class="completed-heading">Completed tasks (<?= count($completedMyTasks) ?>)</h4>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Task</th>
+                                        <th>Team</th>
+                                        <th>Status</th>
+                                        <th>Due</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($completedMyTasks as $task): ?>
+                                        <tr class="is-completed">
+                                            <td>
+                                                <a class="task-done-title" href="task.php?id=<?= (int) $task['id'] ?>">
+                                                    <?= e($task['name']) ?>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a href="dashboard.php?team=<?= (int) $task['team_id'] ?>">
+                                                    <?= e($task['team_name']) ?>
+                                                </a>
+                                            </td>
+                                            <td><span class="status done">Complete</span></td>
+                                            <td>
+                                                <?= !empty($task['due_date'])
+                                                    ? e(date('d M Y', strtotime((string) $task['due_date'])))
+                                                    : '—' ?>
+                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
@@ -246,6 +294,14 @@ foreach ($tasks as $task) {
 }
 
 $total = count($tasks);
+$activeTasks = array_values(array_filter(
+    $tasks,
+    static fn (array $task): bool => ($task['status'] ?? 'todo') !== 'done'
+));
+$completedTasks = array_values(array_filter(
+    $tasks,
+    static fn (array $task): bool => ($task['status'] ?? 'todo') === 'done'
+));
 $percent = $total > 0 ? (int) round($counts['done'] / $total * 100) : 0;
 $doneDeg = $total > 0 ? (int) round($counts['done'] / $total * 360) : 0;
 $progressDeg = $total > 0 ? (int) round($counts['progress'] / $total * 360) : 0;
@@ -429,6 +485,8 @@ page_header('Dashboard · ' . $team['name'], $user);
 
     <?php if ($total === 0): ?>
         <p class="empty">Nothing to show yet.</p>
+    <?php elseif ($activeTasks === []): ?>
+        <p class="empty">All tasks in this view are completed.</p>
     <?php else: ?>
         <div class="table-wrap">
             <table>
@@ -443,7 +501,7 @@ page_header('Dashboard · ' . $team['name'], $user);
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($tasks as $task): ?>
+                    <?php foreach ($activeTasks as $task): ?>
                         <?php
                         $status = (string) ($task['status'] ?? 'todo');
                         $priority = (string) ($task['priority'] ?? 'medium');
@@ -465,6 +523,37 @@ page_header('Dashboard · ' . $team['name'], $user);
                             </td>
                             <td><span class="pill <?= e($dueClass) ?>"><?= e($dueLabel) ?></span></td>
                             <td><span class="status <?= e(task_status_class($status)) ?>"><?= e(task_status_label($status)) ?></span></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($completedTasks !== []): ?>
+        <h4 class="completed-heading">Completed tasks (<?= count($completedTasks) ?>)</h4>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Assignee</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($completedTasks as $task): ?>
+                        <?php $priority = (string) ($task['priority'] ?? 'medium'); ?>
+                        <tr class="is-completed">
+                            <td>
+                                <a class="task-done-title" href="task.php?id=<?= (int) $task['id'] ?>">
+                                    <?= e($task['name']) ?>
+                                </a>
+                            </td>
+                            <td><?= e((string) ($task['assignee'] ?? '')) ?: '—' ?></td>
+                            <td><span class="priority <?= e($priority) ?>"><?= e(task_priority_label($priority)) ?></span></td>
+                            <td><span class="status done">Complete</span></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

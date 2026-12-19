@@ -549,3 +549,27 @@ textarea[aria-invalid="true"] {
     padding: 2px 8px;
     font-size: .72rem;
 }
+
+/* completed tasks are separate and struck through */
+.completed-tasks h3,
+.completed-heading {
+    color: var(--muted);
+}
+
+.completed-heading {
+    margin: 18px 0 8px;
+    font-size: .92rem;
+    font-weight: 700;
+}
+
+.task-done-title,
+.task-done-title strong {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    color: var(--muted);
+}
+
+.task-done-title:hover,
+.task-done-title:hover strong {
+    color: var(--text);
+}

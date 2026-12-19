@@ -483,6 +483,15 @@ if ($q !== '') {
     ));
 }
 
+$activeTasks = array_values(array_filter(
+    $tasks,
+    static fn (array $task): bool => ($task['status'] ?? 'todo') !== 'done'
+));
+$completedTasks = array_values(array_filter(
+    $tasks,
+    static fn (array $task): bool => ($task['status'] ?? 'todo') === 'done'
+));
+
 $pageTitle = $team !== null ? 'Tasks · ' . $team['name'] : 'My tasks';
 page_header($pageTitle, $user);
 
@@ -583,6 +592,8 @@ $selectedAssignee = $editing !== null
                         No tasks yet. Add the first one.
                     <?php endif; ?>
                 </p>
+            <?php elseif ($activeTasks === []): ?>
+                <p class="empty">All matching tasks are completed — see Completed tasks below.</p>
             <?php else: ?>
                 <div class="table-wrap">
                     <table data-task-table>
@@ -599,7 +610,7 @@ $selectedAssignee = $editing !== null
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($tasks as $task): ?>
+                            <?php foreach ($activeTasks as $task): ?>
                                 <?php
                                 $status = (string) ($task['status'] ?? 'todo');
                                 $priority = (string) ($task['priority'] ?? 'medium');
@@ -727,6 +738,94 @@ $selectedAssignee = $editing !== null
                 </div>
             <?php endif; ?>
         </section>
+
+        <?php if ($completedTasks !== []): ?>
+            <section class="card completed-tasks" aria-labelledby="completed-tasks-heading" data-task-group>
+                <div class="card-head">
+                    <h3 id="completed-tasks-heading">Completed tasks (<?= count($completedTasks) ?>)</h3>
+                </div>
+                <div class="table-wrap">
+                    <table data-task-table>
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <?php if ($team === null): ?><th>Team</th><?php endif; ?>
+                                <th>Assignee</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($completedTasks as $task): ?>
+                                <?php
+                                $status = (string) ($task['status'] ?? 'done');
+                                $priority = (string) ($task['priority'] ?? 'medium');
+                                $isMine = (int) ($task['assignee_id'] ?? 0) === $userId;
+                                $taskCanManage = $canManage;
+                                $rowTeamId = (int) ($task['team_id'] ?? $teamId);
+                                $searchText = mb_strtolower(
+                                    (string) (($task['name'] ?? '') . ' '
+                                        . ($task['description'] ?? '') . ' '
+                                        . ($task['assignee'] ?? '') . ' '
+                                        . ($task['team_name'] ?? '')),
+                                    'UTF-8'
+                                );
+                                ?>
+                                <tr class="is-completed" data-search="<?= e($searchText) ?>">
+                                    <td>
+                                        <a class="task-done-title" href="task.php?id=<?= (int) $task['id'] ?>">
+                                            <strong><?= e($task['name']) ?></strong>
+                                        </a>
+                                        <?php if (!empty($task['description'])): ?>
+                                            <div class="muted"><?= e($task['description']) ?></div>
+                                        <?php endif; ?>
+                                    </td>
+                                    <?php if ($team === null): ?>
+                                        <td>
+                                            <a href="crud.php?team=<?= $rowTeamId ?>">
+                                                <?= e((string) ($task['team_name'] ?? '')) ?>
+                                            </a>
+                                        </td>
+                                    <?php endif; ?>
+                                    <td><?= e((string) ($task['assignee'] ?? '')) ?: '—' ?></td>
+                                    <td><span class="priority <?= e($priority) ?>"><?= e(task_priority_label($priority)) ?></span></td>
+                                    <td><span class="status done"><?= e(task_status_label($status)) ?></span></td>
+                                    <td>
+                                        <div class="row">
+                                            <?php if ($taskCanManage): ?>
+                                                <a class="btn btn-small btn-secondary"
+                                                   href="crud.php?team=<?= $rowTeamId ?>&edit=<?= (int) $task['id'] ?>#add">Edit</a>
+                                            <?php endif; ?>
+                                            <?php if ($taskCanManage || $isMine): ?>
+                                                <form method="post" action="crud.php">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="team" value="<?= $rowTeamId ?>">
+                                                    <input type="hidden" name="action" value="status">
+                                                    <input type="hidden" name="id" value="<?= (int) $task['id'] ?>">
+                                                    <input type="hidden" name="status" value="todo">
+                                                    <button class="btn btn-small" type="submit">Reopen</button>
+                                                </form>
+                                            <?php endif; ?>
+                                            <?php if ($taskCanManage): ?>
+                                                <form method="post" action="crud.php"
+                                                      data-confirm="Delete this task?">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="team" value="<?= $rowTeamId ?>">
+                                                    <input type="hidden" name="action" value="delete">
+                                                    <input type="hidden" name="id" value="<?= (int) $task['id'] ?>">
+                                                    <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                                                </form>
+                                            <?php endif; ?>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        <?php endif; ?>
     </div>
 
     <div class="home-col">

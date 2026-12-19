@@ -271,15 +271,18 @@
     function wireTaskSearch() {
         var form = $('form.task-search');
         var input = form ? $('input[name="q"]', form) : null;
-        var table = $('table[data-task-table]');
-        var body = table ? $('tbody', table) : null;
+        var tables = $$('table[data-task-table]');
 
-        if (!form || !input || !table || !body) {
+        if (!form || !input || tables.length === 0) {
             return;
         }
 
-        function filterRows() {
-            var query = input.value.trim().toLowerCase();
+        function filterTable(table, query) {
+            var body = $('tbody', table);
+            if (!body) {
+                return;
+            }
+
             var oldEmpty = body.querySelector('tr[data-no-results]');
             if (oldEmpty) {
                 oldEmpty.remove();
@@ -297,7 +300,12 @@
                 }
             });
 
-            if (visible === 0) {
+            var group = table.closest('[data-task-group]');
+            if (group) {
+                group.hidden = visible === 0;
+            }
+
+            if (visible === 0 && !group && query !== '') {
                 var row = document.createElement('tr');
                 row.setAttribute('data-no-results', '');
                 var cell = document.createElement('td');
@@ -307,6 +315,13 @@
                 row.appendChild(cell);
                 body.appendChild(row);
             }
+        }
+
+        function filterRows() {
+            var query = input.value.trim().toLowerCase();
+            tables.forEach(function (table) {
+                filterTable(table, query);
+            });
         }
 
         input.addEventListener('input', filterRows);

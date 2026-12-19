@@ -69,6 +69,14 @@ foreach ($myTasks as $task) {
 }
 
 $total = count($myTasks);
+$activeMyTasks = array_values(array_filter(
+    $myTasks,
+    static fn (array $task): bool => ($task['status'] ?? 'todo') !== 'done'
+));
+$completedMyTasks = array_values(array_filter(
+    $myTasks,
+    static fn (array $task): bool => ($task['status'] ?? 'todo') === 'done'
+));
 $overall = $total > 0 ? (int) round($counts['done'] / $total * 100) : 0;
 
 $stmt = $conn->prepare(
@@ -114,6 +122,8 @@ page_header('Home', $user);
                         Nothing is assigned to you right now.
                     <?php endif; ?>
                 </p>
+            <?php elseif ($activeMyTasks === []): ?>
+                <p class="empty">Everything assigned to you is completed.</p>
             <?php else: ?>
                 <div class="table-wrap">
                     <table>
@@ -126,7 +136,7 @@ page_header('Home', $user);
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($myTasks as $task): ?>
+                            <?php foreach ($activeMyTasks as $task): ?>
                                 <?php
                                 $status = (string) ($task['status'] ?? 'todo');
                                 [$dueClass, $dueLabel] = task_due_pill($task['due_date'] ?? null);
@@ -136,6 +146,40 @@ page_header('Home', $user);
                                     <td><a href="crud.php?team=<?= (int) $task['team_id'] ?>"><?= e($task['team_name']) ?></a></td>
                                     <td><span class="status <?= e(task_status_class($status)) ?>"><?= e(task_status_label($status)) ?></span></td>
                                     <td><span class="pill <?= e($dueClass) ?>"><?= e($dueLabel) ?></span></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($completedMyTasks !== []): ?>
+                <h4 class="completed-heading">Completed tasks (<?= count($completedMyTasks) ?>)</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Team</th>
+                                <th>Status</th>
+                                <th>Due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($completedMyTasks as $task): ?>
+                                <tr class="is-completed">
+                                    <td>
+                                        <a class="task-done-title" href="task.php?id=<?= (int) $task['id'] ?>">
+                                            <?= e($task['name']) ?>
+                                        </a>
+                                    </td>
+                                    <td><a href="crud.php?team=<?= (int) $task['team_id'] ?>"><?= e($task['team_name']) ?></a></td>
+                                    <td><span class="status done">Complete</span></td>
+                                    <td>
+                                        <?= !empty($task['due_date'])
+                                            ? e(date('d M Y', strtotime((string) $task['due_date'])))
+                                            : '—' ?>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

@@ -341,6 +341,14 @@ if ($canManage) {
 
 $stmt->execute();
 $recentTasks = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$activeRecentTasks = array_values(array_filter(
+    $recentTasks,
+    static fn (array $task): bool => ($task['status'] ?? 'todo') !== 'done'
+));
+$completedRecentTasks = array_values(array_filter(
+    $recentTasks,
+    static fn (array $task): bool => ($task['status'] ?? 'todo') === 'done'
+));
 
 $initial = strtoupper(mb_substr((string) $team['name'], 0, 1));
 
@@ -502,6 +510,8 @@ page_header('Team · ' . $team['name'], $user);
                 <a href="crud.php?team=<?= $teamId ?>#add">Add the first task</a>.
             <?php endif; ?>
         </p>
+    <?php elseif ($activeRecentTasks === []): ?>
+        <p class="empty">All tasks in this view are completed.</p>
     <?php else: ?>
         <div class="table-wrap">
             <table>
@@ -515,7 +525,7 @@ page_header('Team · ' . $team['name'], $user);
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($recentTasks as $task): ?>
+                    <?php foreach ($activeRecentTasks as $task): ?>
                         <?php
                         $status = (string) ($task['status'] ?? 'todo');
                         $priority = (string) ($task['priority'] ?? 'medium');
@@ -527,6 +537,37 @@ page_header('Team · ' . $team['name'], $user);
                             <td><span class="priority <?= e($priority) ?>"><?= e(task_priority_label($priority)) ?></span></td>
                             <td><span class="pill <?= e($dueClass) ?>"><?= e($dueLabel) ?></span></td>
                             <td><span class="status <?= e(task_status_class($status)) ?>"><?= e(task_status_label($status)) ?></span></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($completedRecentTasks !== []): ?>
+        <h4 class="completed-heading">Completed tasks (<?= count($completedRecentTasks) ?>)</h4>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Assignee</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($completedRecentTasks as $task): ?>
+                        <?php $priority = (string) ($task['priority'] ?? 'medium'); ?>
+                        <tr class="is-completed">
+                            <td>
+                                <a class="task-done-title" href="task.php?id=<?= (int) $task['id'] ?>">
+                                    <?= e($task['name']) ?>
+                                </a>
+                            </td>
+                            <td><?= e((string) ($task['assignee'] ?? '')) ?: '—' ?></td>
+                            <td><span class="priority <?= e($priority) ?>"><?= e(task_priority_label($priority)) ?></span></td>
+                            <td><span class="status done">Complete</span></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
